@@ -49,7 +49,9 @@ function offIn(request: Record<string, unknown>): string {
     ? request.input.findLast((item) => field(item, "type") === "configuration_update")
     : undefined;
   const marker = anthropicMarker ?? field(field(codexUpdate, "reasoning"), "effort");
-  const effort = marker ?? field(request.reasoning, "effort") ?? request.reasoning_effort ?? request.reasoningEffort ??
+  // Bedrock carries a non-Claude, non-GPT model's flat effort among its additional fields.
+  const bedrockEffort = field(request.additionalModelRequestFields, "reasoning_effort");
+  const effort = marker ?? bedrockEffort ?? field(request.reasoning, "effort") ?? request.reasoning_effort ?? request.reasoningEffort ??
     field(request.output_config, "effort") ?? (typeof request.thinking === "string" ? request.thinking : undefined);
   if (typeof effort === "string") return `"${effort}"`;
   const gemini = field(request.config, "thinkingConfig") as Json;

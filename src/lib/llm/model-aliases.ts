@@ -39,8 +39,6 @@ export const modelAliases: readonly ModelAlias[] = [
   { type: "cloudflare-ai-gateway", from: "claude-opus-5.5", name: "Claude Opus 5.5", pricing: { input: 4, output: 20 }, to: "claude-opus-5-5" },
   { type: "cloudflare-ai-gateway", from: "claude-sonnet-4.5", name: "Claude Sonnet 4.5 (latest)", pricing: { input: 3, output: 15 }, to: "claude-sonnet-4-5" },
   { type: "cloudflare-ai-gateway", from: "claude-sonnet-4.6", name: "Claude Sonnet 4.6", pricing: { input: 3, output: 15 }, to: "claude-sonnet-4-6" },
-  // Together renamed DeepSeek V4 Pro to its dated id.
-  { type: "together", from: "deepseek-ai/DeepSeek-V4-Pro", name: "DeepSeek V4 Pro", pricing: { input: 1.74, output: 3.48 }, to: "deepseek-ai/DeepSeek-V4-Pro-0813" },
   // pi-ai 1.1.0 → 1.2.0: nothing renamed. Retired without a successor: google-vertex
   // gemini-flash-latest and gemini-flash-lite-latest (moving aliases, not one model), opencode
   // fledge-alpha-free, and vercel-ai-gateway alibaba/qwen-3.6-max-preview,
@@ -150,6 +148,22 @@ export const modelAliases: readonly ModelAlias[] = [
   { type: "opencode-go", from: "longcat-2.0", name: "LongCat-2.0", pricing: { input: 0.3, output: 1.2 }, to: "longcat-2.5" },
   { type: "opencode-go", from: "mimo-v2.5", name: "MiMo V2.5", pricing: { input: 0.14, output: 0.28 }, to: "mimo-v2.6-flash" },
   { type: "opencode-go", from: "mimo-v2.5-pro", name: "MiMo V2.5 Pro", pricing: { input: 0.435, output: 0.87 }, to: "mimo-v2.6-pro" },
+  // pi-ai 1.6.1 → 1.7.0. Together dropped DeepSeek V4 Pro 0813, so the 1.1.0 alias to it is gone and
+  // deepseek-ai/DeepSeek-V4-Pro is retired with it. Retired without a successor: amazon-bedrock
+  // Claude Sonnet 4 (apac, eu, global and us; Sonnet 4.5 is a new generation), eu.anthropic.claude-fable-5
+  // and jp.anthropic.claude-sonnet-5 (no newer Fable or Sonnet is left in those regions) and
+  // us.amazon.nova-premier-v1:0; ant-ling Ling-2.6-1T, Ling-2.6-flash and Ring-2.6-1T (Ling 3 is a new
+  // generation); cloudflare-ai-gateway and cloudflare-workers-ai deepseek-v4-pro-0813, kimi-k2.6,
+  // kimi-k2.7-code, nemotron-3-120b-a12b, qwen3-30b-a3b-fp8 and glm-5.3-flash (GLM-5.3 is a different
+  // tier); and together openai/gpt-oss-120b.
+  { type: "amazon-bedrock", from: "jp.anthropic.claude-opus-5", name: "Claude Opus 5 (JP)", pricing: { input: 5.5, output: 27.5 }, to: "jp.anthropic.claude-opus-5-5" },
+  { type: "cloudflare-ai-gateway", from: "workers-ai/@cf/deepseek-ai/deepseek-v4-flash-0731", name: "DeepSeek V4 Flash 0731", pricing: { input: 0.44, output: 1.32 }, to: "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017" },
+  { type: "cloudflare-ai-gateway", from: "workers-ai/@cf/zai-org/glm-5.2", name: "Glm 5.2", pricing: { input: 1.4, output: 4.4 }, to: "workers-ai/@cf/zai-org/glm-5.3" },
+  { type: "cloudflare-workers-ai", from: "@cf/deepseek-ai/deepseek-v4-flash-0731", name: "DeepSeek V4 Flash 0731", pricing: { input: 0.44, output: 1.32 }, to: "@cf/deepseek-ai/deepseek-v4.1-flash-1017" },
+  { type: "cloudflare-workers-ai", from: "@cf/zai-org/glm-5.2", name: "Glm 5.2", pricing: { input: 1.4, output: 4.4 }, to: "@cf/zai-org/glm-5.3" },
+  { type: "qwen-token-plan", from: "qwen4-max-preview", name: "Qwen4 Max Preview", pricing: { input: 0, output: 0 }, to: "qwen4-max" },
+  { type: "qwen-token-plan-cn", from: "qwen4-max-preview", name: "Qwen4 Max Preview", pricing: { input: 0, output: 0 }, to: "qwen4-max" },
+  { type: "qwen-token-plan-individual", from: "qwen4-max-preview", name: "Qwen4 Max Preview", pricing: { input: 0, output: 0 }, to: "qwen4-max" },
 ];
 
 export function modelAlias(type: LlmProviderType, id: string): ModelAlias | undefined {
