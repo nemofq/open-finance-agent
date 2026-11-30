@@ -37,6 +37,31 @@ describe("withTickerChips", () => {
   });
 });
 
+describe("withTickerChips boundaries", () => {
+  const symbols = (node: React.ReactNode): string[] =>
+    React.Children.toArray(node).flatMap((child) => {
+      if (!React.isValidElement<{ symbol?: string; children?: React.ReactNode }>(child)) return [];
+      return child.props.symbol ? [child.props.symbol] : symbols(child.props.children);
+    });
+
+  it("makes a chip only where a cashtag follows a break: not after a dollar, a backslash or a word character", () => {
+    const text = "$$AAPL \\$MSFT x$NVDA _$AMD 9$TSM";
+    expect(withTickerChips(text)).toEqual([text]);
+    expect(symbols(withTickerChips("($AAPL) -$MSFT and $BRK.B"))).toEqual(["AAPL", "MSFT", "BRK.B"]);
+  });
+
+  it("reaches text inside elements but leaves code, pre, math and KaTeX alone", () => {
+    const tree = React.createElement("p", null,
+      "$AAPL ",
+      React.createElement("strong", null, "$MSFT"),
+      React.createElement("code", null, "$CODE"),
+      React.createElement("pre", null, "$PRE"),
+      React.createElement("span", { className: "katex" }, "$TEX"),
+    );
+    expect(symbols(withTickerChips(tree))).toEqual(["AAPL", "MSFT"]);
+  });
+});
+
 describe("Markdown", () => {
   it("renders display math formula with KaTeX", () => {
     const html = renderToStaticMarkup(

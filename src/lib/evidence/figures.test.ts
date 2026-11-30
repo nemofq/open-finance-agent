@@ -14,6 +14,16 @@ function first(text: string): Figure {
   return figure;
 }
 
+it("reads accounting parentheses with at most one space inside either bracket", () => {
+  const values = (text: string) => only(text).map((figure) => figure.value);
+  for (const text of ["The loss was (123).", "The loss was ( 123).", "The loss was (123 ).", "The loss was ( 123 ).", "The loss was (\n123).", "The loss was (\u00a0123).", "| Loss | ( 123 ) |"]) {
+    expect(values(text), text).toEqual([-123]);
+  }
+  for (const text of ["The loss was (  123).", "The loss was (123  ).", "The loss was ((123)).", "The loss was [123).", "The loss was (123]."]) {
+    expect(values(text), text).toEqual([123]);
+  }
+});
+
 it("distinguishes row references and legal/account identifiers from amounts", () => {
   expect(only("Line 1 + line 3 + line 4; row 21; column 2. §1091 and §267; IRC section 1091(b); 1099-B; 401(k); 529 plan.")).toEqual([]);
   expect(only("Line 1 is $1; §1091 does not support $1091; 529 plan contributions were $529; row 21%.").map((f) => f.value))

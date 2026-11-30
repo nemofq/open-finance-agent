@@ -34,6 +34,11 @@ describe("extractCashtags", () => {
     expect(extractCashtags("For $AAPL, $$FV = 100$$ and $MSFT")).toEqual(["AAPL", "MSFT"]);
   });
 
+  it("starts a cashtag only after a break: not after a dollar, a backslash or a word character", () => {
+    expect(extractCashtags("$$AAPL \\$MSFT x$NVDA _$AMD 9$TSM")).toEqual([]);
+    expect(extractCashtags("($AAPL) -$MSFT /$NVDA \n$AMD")).toEqual(["AAPL", "MSFT", "NVDA", "AMD"]);
+  });
+
   it("returns an empty list for text without cashtags", () => {
     expect(extractCashtags("no tickers here")).toEqual([]);
   });
