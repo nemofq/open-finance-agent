@@ -24,8 +24,8 @@ export const answerDepths = ["brief", "standard", "deep"] as const;
  * A skill's `profile:` frontmatter names the fields it reads by these paths.
  */
 export type ProfileFieldPath = {
-  [Group in keyof ProfileInput & string]: `${Group}.${keyof NonNullable<ProfileInput[Group]> & string}`;
-}[keyof ProfileInput & string];
+  [Group in keyof ProfileInput]-?: `${Group}.${keyof NonNullable<ProfileInput[Group]> & string}`;
+}[keyof ProfileInput];
 
 export const profileFieldPaths = members<ProfileFieldPath>()([
   "experience.level",

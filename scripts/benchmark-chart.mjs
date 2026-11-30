@@ -68,7 +68,7 @@ const points = rows.map((row) => ({ ...row, x: X(row.cost), y: Y(row.total) }));
 const versionCounts = new Map();
 for (const point of points) versionCounts.set(point.judgeVersion, (versionCounts.get(point.judgeVersion) ?? 0) + 1);
 const mainVersion = [...versionCounts].sort((a, b) => b[1] - a[1])[0][0];
-const otherVersions = [...versionCounts.keys()].filter((version) => version !== mainVersion).sort();
+const otherVersions = [...versionCounts.keys()].filter((version) => version !== mainVersion).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 for (const point of points) point.marked = point.judgeVersion !== mainVersion;
 const versionNote = otherVersions.length ? `† judge prompt v${otherVersions.join(", v")}, not on the Pareto line` : "";
 
@@ -82,8 +82,8 @@ for (const point of points) point.onPareto = pareto.includes(point);
 // --- Labels. Text is measured with per-character advance widths for the system sans at 13 px
 // semibold and 12 px regular, rounded up so a label never touches what it was placed beside.
 
-const NARROW = new Set([..."iljtfrI.,:;'|!()[]· "]);
-const WIDE = new Set([..."mwMW@%"]);
+const NARROW = new Set("iljtfrI.,:;'|!()[]· ");
+const WIDE = new Set("mwMW@%");
 function textWidth(text, size, bold) {
   let em = 0;
   for (const ch of text) em += NARROW.has(ch) ? 0.32 : WIDE.has(ch) ? 0.86 : /[A-Z0-9$]/.test(ch) ? 0.64 : 0.56;

@@ -51,7 +51,7 @@ describe("requests", () => {
     vi.useFakeTimers();
     // A fetch that hangs until its signal aborts, as a real one does.
     const fetch = vi.fn((_url: URL, init: RequestInit) => new Promise<Response>((_resolve, reject) => {
-      init.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+      init.signal?.addEventListener("abort", () => reject(init.signal?.reason as Error));
     }));
     vi.stubGlobal("fetch", fetch);
 

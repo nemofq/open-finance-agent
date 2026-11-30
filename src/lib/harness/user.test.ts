@@ -10,8 +10,8 @@ const beginner: InvestorProfile = { updatedAt: "2026-09-01T00:00:00.000Z", exper
 function noteFor(request: string, mode: "enforce" | "observe" = "enforce") {
   const turn = testTurn({ mode, request });
   const concern = user(testRules(turn, { profile: beginner }));
-  concern.beforeTurn?.(turn, []);
-  delivery.beforeTurn?.(turn, []);
+  void concern.beforeTurn?.(turn, []);
+  void delivery.beforeTurn?.(turn, []);
   const note = () => [concern.turnNote?.(turn), delivery.turnNote?.(turn)].filter(Boolean).join("\n") || undefined;
   return { concern, note, turn };
 }

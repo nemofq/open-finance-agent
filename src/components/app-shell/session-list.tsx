@@ -222,6 +222,7 @@ export function SessionList({
   );
 
   const dateGroups = useMemo(
+    // oxlint-disable-next-line react/purity -- "Today" is read when the list changes, as it always was.
     () => groupByDate(filteredSessions, new Date()),
     [filteredSessions],
   );

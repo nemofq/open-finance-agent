@@ -76,6 +76,10 @@ describe("parseModule", () => {
     expect(barrel(`export * from "./a";;`)).toBe(true);
     expect(barrel(`import "./side-effect";\nexport {};`)).toBe(false);
   });
+
+  it("refuses a file it cannot parse, naming it, rather than report a partial graph", () => {
+    expect(() => parseModule("broken.ts", `import { a from "./a";`)).toThrow(/^broken\.ts: /);
+  });
 });
 
 describe("ImportGraph", () => {

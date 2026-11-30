@@ -142,9 +142,9 @@ export class CanonicalTaskView {
 
   companyFor(query: unknown): CanonicalCompany | undefined {
     const wanted = normalize(query);
-    const wantedSymbol = wanted.replace(/[.\-]/g, "");
+    const wantedSymbol = wanted.replace(/[.-]/g, "");
     return this.companies.find((item) =>
-      normalize(item.ticker).replace(/[.\-]/g, "") === wantedSymbol ||
+      normalize(item.ticker).replace(/[.-]/g, "") === wantedSymbol ||
       [item.name, ...item.aliases].some((alias) => normalize(alias) === wanted || normalize(alias).includes(wanted) || wanted.includes(normalize(alias))),
     );
   }

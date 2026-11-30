@@ -33,7 +33,7 @@ next-env.d.ts
 __pycache__/
 *.pyc
 
-# Claude Code local state and worktrees, each worktree a full checkout (eslint ignores them too)
+# Claude Code local state and worktrees, each worktree a full checkout (oxlint ignores them too)
 /.claude/
 
 # working plans stay local; git history keeps the ones that shipped
