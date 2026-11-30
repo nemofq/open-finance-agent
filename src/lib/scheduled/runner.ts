@@ -101,17 +101,25 @@ class Scheduler {
         if (task.status !== "active" || !task.nextRunAt) continue;
         if (new Date(task.nextRunAt).getTime() <= now.getTime()) {
           if (this.queuedTasks.has(task.id) || this.runningTasks.has(task.id)) continue;
-          const scheduledFor = catchUp && task.schedule.kind === "recurring"
-            ? latestOccurrence(task.schedule, now)?.toISOString() ?? task.nextRunAt
-            : task.nextRunAt;
-          const run = await createScheduledRun({
-            taskId: task.id,
-            trigger: catchUp ? "catch_up" : "scheduled",
-            scheduledFor,
-            status: "queued",
-          });
+          const trigger = catchUp ? "catch_up" : "scheduled";
+          let scheduledFor: string;
+          let nextRunAt: string | null;
+          try {
+            scheduledFor = catchUp && task.schedule.kind === "recurring"
+              ? latestOccurrence(task.schedule, now)?.toISOString() ?? task.nextRunAt
+              : task.nextRunAt;
+            nextRunAt = advanceSchedule(task.schedule, now);
+          } catch (error) {
+            // A rule saved before such rules were refused, or a file edited by hand. One task's
+            // schedule must not stop the scan for every other task.
+            const run = await createScheduledRun({ taskId: task.id, trigger, scheduledFor: task.nextRunAt, status: "queued" });
+            await finishRun(task, run, "failed", { error: `The schedule could not be computed, so the task is paused: ${errorMessage(error)}. Edit the task's schedule.` });
+            await pause(task);
+            console.error(`[scheduled] task ${task.id} has a schedule that cannot be computed:`, error);
+            continue;
+          }
+          const run = await createScheduledRun({ taskId: task.id, trigger, scheduledFor, status: "queued" });
           // With no next run the store completes the task.
-          const nextRunAt = advanceSchedule(task.schedule, now);
           await updateScheduledTask(task.id, { nextRunAt });
           this.queue.push({ task: { ...task, nextRunAt }, run });
           this.queuedTasks.add(task.id);
