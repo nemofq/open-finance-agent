@@ -67,6 +67,7 @@
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "oxc-parser": "0.160.0",
     "oxlint": "1.95.0",
     "oxlint-tsgolint": "7.0.2009",
     "shadcn": "^4.23.1",
