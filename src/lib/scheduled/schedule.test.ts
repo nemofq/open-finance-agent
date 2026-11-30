@@ -23,6 +23,24 @@ describe("scheduled recurrence", () => {
     expect(latestOccurrence(normalized as Extract<typeof normalized, { kind: "recurring" }>, new Date("2026-04-08T10:00:00Z"))?.toISOString()).toBe("2026-04-08T09:00:00.000Z");
   });
 
+  it("accepts every supported frequency, YEARLY included, which rrule numbers 0", () => {
+    const at = { kind: "recurring" as const, dtStartLocal: "2026-04-01T09:00", timeZone: "UTC" };
+    const now = new Date("2026-03-01T00:00:00Z");
+    for (const freq of ["MINUTELY", "HOURLY", "DAILY", "WEEKLY", "MONTHLY", "YEARLY"]) {
+      expect(normalizeSchedule({ ...at, rrule: `FREQ=${freq}` }, now), freq).toEqual({ ...at, rrule: `FREQ=${freq}` });
+      expect(normalizeSchedule({ ...at, rrule: `RRULE:freq=${freq.toLowerCase()};interval=2` }, now), freq).toEqual({ ...at, rrule: `FREQ=${freq.toLowerCase()};INTERVAL=2` });
+    }
+    const yearly = normalizeSchedule({ ...at, rrule: "FREQ=YEARLY" }, now);
+    expect(nextOccurrence(yearly, new Date("2026-04-01T09:00:00Z"))?.toISOString()).toBe("2027-04-01T09:00:00.000Z");
+  });
+
+  it("refuses a rule with no usable frequency", () => {
+    const at = { kind: "recurring" as const, dtStartLocal: "2026-04-01T09:00", timeZone: "UTC" };
+    for (const rrule of ["", "INTERVAL=2", "FREQ=", "FREQ=0", "FREQ=BOGUS", "FREQ=DAILY,WEEKLY", "FREQ=YEARLY;FREQ=BOGUS"]) {
+      expect(() => normalizeSchedule({ ...at, rrule }), rrule).toThrow(RangeError);
+    }
+  });
+
   it("rejects invalid time zones and unsupported seconds", () => {
     expect(() => normalizeSchedule({ kind: "recurring", dtStartLocal: "2026-04-01T09:00", timeZone: "No/Such_Zone", rrule: "FREQ=DAILY" })).toThrow("time zone");
     expect(() => normalizeSchedule({ kind: "recurring", dtStartLocal: "2026-04-01T09:00", timeZone: "UTC", rrule: "FREQ=SECONDLY" })).toThrow("FREQ");

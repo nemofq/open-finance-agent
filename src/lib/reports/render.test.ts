@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createLedger } from "@/lib/evidence/ledger";
 import { fixtureLedger } from "./ledger.fixture";
 import { renderReport } from "./render";
 import { niceTicks } from "./render/blocks";
@@ -302,5 +303,27 @@ describe("links written in Markdown", () => {
 
   it("shows a bare autolink as its address", () => {
     expect(page.html).toContain("<li>Webcast at https://acme.example/live</li>");
+  });
+});
+
+describe("ticker tagging in prose", () => {
+  const ledger = createLedger({ sessionId: "tickers" });
+  for (const ticker of ["ACME", "BRK.B", "BRK-B", "A", "acme", "Z1", "-ZQ", "Z_Q", "Z\\Q", "TOOLONGTICKER"]) {
+    ledger.add({ kind: "E", summary: `Facts for ${ticker}`, entity: { ticker } });
+  }
+  const html = (text: string) => renderReport({ title: "Tickers", sections: [{ heading: "Body", blocks: [{ type: "text", text }] }] }, ledger, "doc").html;
+
+  it("tags a ledger ticker made of capitals, dots and hyphens", () => {
+    expect(html("ACME, BRK.B and BRK-B reported.")).toContain("<p>$ACME, $BRK.B and $BRK-B reported.</p>");
+    expect(html("Class A shares.")).toContain("<p>Class $A shares.</p>");
+  });
+
+  it("leaves a ticker of any other shape as written", () => {
+    expect(html("acme, Z1, -ZQ, Z_Q, Z\\Q and TOOLONGTICKER.")).toContain("<p>acme, Z1, -ZQ, Z_Q, Z\\Q and TOOLONGTICKER.</p>");
+  });
+
+  it("tags whole words only, and never twice", () => {
+    expect(html("XACME, ACMEX and ACME1 are other words; $ACME is already tagged.")).toContain("<p>XACME, ACMEX and ACME1 are other words; $ACME is already tagged.</p>");
+    expect(html("(ACME) and ACME's quarter. BRK.B.")).toContain("<p>($ACME) and $ACME's quarter. $BRK.B.</p>");
   });
 });
