@@ -6,8 +6,9 @@ import { type Api, type ChatTemplateKwargValue, clampThinkingLevel, type Model }
  * where Anthropic manages the effort), a switch that turns thinking off (`disabled`), the lowest
  * level a Gemini model accepts, or nothing at all (`not sent`).
  *
- * This follows pi-ai 1.5's request builders, deciding as they do by API and model fields, and by a
- * model's id only where pi does (Gemini's level or budget control); `thinking-off.test.ts` checks it
+ * This follows pi-ai 1.7's request builders, deciding as they do by API and model fields, and by a
+ * model's id only where pi does (Gemini's level or budget control, Bedrock's model family);
+ * `thinking-off.test.ts` checks it
  * against the request pi builds for every model in its catalogs, so a pi upgrade that changes one
  * fails there.
  */
@@ -39,6 +40,10 @@ export function hostedOff(model: Model<Api>): string {
     }
     case "openai-completions":
       return completionsOff(model as Model<"openai-completions">);
+    case "bedrock-converse-stream":
+      // Claude and GPT models are sent nothing at Off. The other families take a flat effort, sent
+      // only where the catalog names one for Off (Kimi K3.1, which reasons at max without it).
+      return !isBedrockClaudeOrGpt(model) && typeof off === "string" ? `"${off}"` : "not sent";
     default:
       return "not sent";
   }
@@ -52,6 +57,17 @@ function usesGoogleThinkingLevel(modelId: string): boolean {
   const id = modelId.toLowerCase();
   return /gemini-3(?:\.\d+)?-(?:pro|flash)/.test(id) || /gemini-(?:[4-9]|[1-9]\d)/.test(id) ||
     id === "gemini-flash-latest" || id === "gemini-flash-lite-latest" || /gemma-?4/.test(id);
+}
+
+/**
+ * Whether pi treats a Bedrock model as Claude or GPT, by its id and name: a copy of the family
+ * checks in pi-ai's `api/bedrock-converse-stream`, which loads the AWS SDK with it.
+ */
+function isBedrockClaudeOrGpt(model: Model<Api>): boolean {
+  const id = model.id.toLowerCase();
+  const name = model.name.toLowerCase();
+  const claude = id.includes("anthropic.claude") || id.includes("anthropic/claude") || name.includes("claude");
+  return claude || [id, name].some((value) => value.includes("gpt-") || value.replace(/[\s_.:]+/g, "-").includes("gpt-"));
 }
 
 /** Chat Completions encodes Off by the model's thinking format, which pi detects when none is set. */
@@ -69,8 +85,6 @@ function completionsOff(model: Model<"openai-completions">): string {
     case "openrouter":
     case "string-thinking":
       return off === null ? "not sent" : `"${off ?? "none"}"`;
-    case "ant-ling":
-      return "not sent";
     case "chat-template":
       return templateOff(model.compat?.chatTemplateKwargs, off);
     case "baseten":
@@ -100,13 +114,14 @@ function completionsThinking(model: Model<"openai-completions">): { format: stri
   const zai = is(["zai", "zai-coding-cn"], ["api.z.ai", "open.bigmodel.cn"]);
   const together = is(["together"], ["api.together.ai", "api.together.xyz"]);
   const antLing = is(["ant-ling"], ["api.ant-ling.com"]);
-  const detected = deepseek ? "deepseek" : zai ? "zai" : together ? "together" : antLing ? "ant-ling"
+  const detected = deepseek || antLing ? "deepseek" : zai ? "zai" : together ? "together"
     : is(["openrouter"], ["openrouter.ai"]) ? "openrouter" : "openai";
   const noEffort = zai || together || antLing || is(["xai"], ["api.x.ai"]) ||
     is(["moonshotai", "moonshotai-cn"], ["api.moonshot."]) ||
     is(["cloudflare-ai-gateway"], ["gateway.ai.cloudflare.com"]) || is(["nvidia"], ["integrate.api.nvidia.com"]);
   return {
-    format: model.compat?.thinkingFormat ?? detected,
+    // pi still accepts "ant-ling" as a deprecated name for "deepseek".
+    format: model.compat?.thinkingFormat === "ant-ling" ? "deepseek" : (model.compat?.thinkingFormat ?? detected),
     reasoningEffort: model.compat?.supportsReasoningEffort ?? !noEffort,
   };
 }

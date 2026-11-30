@@ -23,6 +23,24 @@ describe("scheduled recurrence", () => {
     expect(latestOccurrence(normalized as Extract<typeof normalized, { kind: "recurring" }>, new Date("2026-04-08T10:00:00Z"))?.toISOString()).toBe("2026-04-08T09:00:00.000Z");
   });
 
+  it("accepts every supported frequency, YEARLY included, which rrule numbers 0", () => {
+    const at = { kind: "recurring" as const, dtStartLocal: "2026-04-01T09:00", timeZone: "UTC" };
+    const now = new Date("2026-03-01T00:00:00Z");
+    for (const freq of ["MINUTELY", "HOURLY", "DAILY", "WEEKLY", "MONTHLY", "YEARLY"]) {
+      expect(normalizeSchedule({ ...at, rrule: `FREQ=${freq}` }, now), freq).toEqual({ ...at, rrule: `FREQ=${freq}` });
+      expect(normalizeSchedule({ ...at, rrule: `RRULE:freq=${freq.toLowerCase()};interval=2` }, now), freq).toEqual({ ...at, rrule: `FREQ=${freq.toLowerCase()};INTERVAL=2` });
+    }
+    const yearly = normalizeSchedule({ ...at, rrule: "FREQ=YEARLY" }, now);
+    expect(nextOccurrence(yearly, new Date("2026-04-01T09:00:00Z"))?.toISOString()).toBe("2027-04-01T09:00:00.000Z");
+  });
+
+  it("refuses a rule with no usable frequency", () => {
+    const at = { kind: "recurring" as const, dtStartLocal: "2026-04-01T09:00", timeZone: "UTC" };
+    for (const rrule of ["", "INTERVAL=2", "FREQ=", "FREQ=0", "FREQ=BOGUS", "FREQ=DAILY,WEEKLY", "FREQ=YEARLY;FREQ=BOGUS"]) {
+      expect(() => normalizeSchedule({ ...at, rrule }), rrule).toThrow(RangeError);
+    }
+  });
+
   it("rejects invalid time zones and unsupported seconds", () => {
     expect(() => normalizeSchedule({ kind: "recurring", dtStartLocal: "2026-04-01T09:00", timeZone: "No/Such_Zone", rrule: "FREQ=DAILY" })).toThrow("time zone");
     expect(() => normalizeSchedule({ kind: "recurring", dtStartLocal: "2026-04-01T09:00", timeZone: "UTC", rrule: "FREQ=SECONDLY" })).toThrow("FREQ");
@@ -39,6 +57,66 @@ describe("scheduled recurrence", () => {
     const counted = normalizeSchedule({ kind: "recurring", dtStartLocal: "2026-04-01T09:00", timeZone: "UTC", rrule: "FREQ=DAILY;COUNT=2" }, new Date("2026-03-01T00:00:00Z"));
     expect(advanceSchedule(counted, new Date("2026-04-01T10:00:00Z"))).toBe("2026-04-02T09:00:00.000Z");
     expect(advanceSchedule(counted, new Date("2026-04-02T10:00:00Z"))).toBeNull();
+  });
+
+  it("runs an every-N-minutes rule in each of its hours on each of its days", () => {
+    // Every half hour from 09:00 to 10:30 on weekdays, New York time. rrule alone went from
+    // Friday's last run to Thursday's 09:00, past Monday, Tuesday and Wednesday.
+    const schedule = normalizeSchedule(
+      { kind: "recurring", dtStartLocal: "2026-11-30T09:00", timeZone: "America/New_York", rrule: "FREQ=MINUTELY;INTERVAL=30;BYHOUR=9,10;BYDAY=MO,TU,WE,TH,FR" },
+      new Date("2026-11-30T00:00:00Z"),
+    );
+    const runs: string[] = [];
+    for (let at = new Date("2026-12-04T15:00:00Z"); runs.length < 6; ) {
+      const next = nextOccurrence(schedule, at);
+      if (!next) break;
+      runs.push(next.toISOString());
+      at = next;
+    }
+    expect(runs).toEqual([
+      "2026-12-04T15:30:00.000Z", "2026-12-07T14:00:00.000Z", "2026-12-07T14:30:00.000Z",
+      "2026-12-07T15:00:00.000Z", "2026-12-07T15:30:00.000Z", "2026-12-08T14:00:00.000Z",
+    ]);
+    expect(latestOccurrence(schedule as Extract<typeof schedule, { kind: "recurring" }>, new Date("2026-12-07T13:00:00Z"))?.toISOString()).toBe("2026-12-04T15:30:00.000Z");
+  });
+});
+
+describe("a rule rrule cannot search in bounded work", () => {
+  const at = { kind: "recurring" as const, dtStartLocal: "2026-04-01T08:00", timeZone: "UTC" };
+  const now = new Date("2026-04-01T00:00:00Z");
+
+  it("is refused when stepping by its interval never reaches an allowed time", () => {
+    // From 08:00 every second hour is even, and every second minute too: rrule stepped for ever.
+    expect(() => normalizeSchedule({ ...at, rrule: "FREQ=HOURLY;INTERVAL=2;BYHOUR=9" }, now)).toThrow("RRULE never runs: from its start time, stepping by INTERVAL=2 never reaches a time its BYHOUR allows");
+    expect(() => normalizeSchedule({ ...at, rrule: "FREQ=MINUTELY;INTERVAL=2;BYMINUTE=1" }, now)).toThrow("RRULE never runs");
+    expect(() => normalizeSchedule({ ...at, rrule: "FREQ=MINUTELY;INTERVAL=120;BYHOUR=9" }, now)).toThrow("RRULE never runs");
+    // The same rules from a start they can step from are fine.
+    const fits = normalizeSchedule({ ...at, dtStartLocal: "2026-04-01T09:01", rrule: "FREQ=HOURLY;INTERVAL=2;BYHOUR=9" }, now);
+    expect(nextOccurrence(fits, now)?.toISOString()).toBe("2026-04-01T09:01:00.000Z");
+    expect(nextOccurrence(normalizeSchedule({ ...at, dtStartLocal: "2026-04-01T09:01", rrule: "FREQ=MINUTELY;INTERVAL=2;BYMINUTE=1" }, now), now)?.toISOString()).toBe("2026-04-01T09:01:00.000Z");
+  });
+
+  it("is refused when no run is found within the step budget", () => {
+    const tooLong = "RRULE takes too long to evaluate: no run was found within 100,000 periods of its frequency";
+    // Nothing satisfies these, so rrule walked them to the year 9999.
+    expect(() => normalizeSchedule({ ...at, rrule: "FREQ=DAILY;BYMONTH=2;BYMONTHDAY=30" }, now)).toThrow(tooLong);
+    expect(() => normalizeSchedule({ ...at, rrule: "FREQ=MINUTELY;BYSETPOS=2" }, now)).toThrow(tooLong);
+    // A COUNT is walked from the start on every search, so it must end within the budget.
+    expect(() => normalizeSchedule({ ...at, rrule: "FREQ=MINUTELY;COUNT=100001" }, now)).toThrow(tooLong);
+    expect(normalizeSchedule({ ...at, rrule: "FREQ=MINUTELY;COUNT=50000" }, now)).toEqual({ ...at, rrule: "FREQ=MINUTELY;COUNT=50000" });
+  });
+
+  it("throws for a stored rule instead of searching it", () => {
+    const stored = { ...at, rrule: "FREQ=DAILY;BYMONTH=2;BYMONTHDAY=30" };
+    expect(() => nextOccurrence(stored, now)).toThrow(RangeError);
+    expect(() => advanceSchedule(stored, now)).toThrow("RRULE takes too long to evaluate");
+    expect(() => latestOccurrence(stored, now)).toThrow("RRULE takes too long to evaluate");
+  });
+
+  it("finds the runs of a task that started years ago", () => {
+    const old = normalizeSchedule({ kind: "recurring", dtStartLocal: "2016-04-01T08:00", timeZone: "America/New_York", rrule: "FREQ=MINUTELY;INTERVAL=15" }, now);
+    expect(nextOccurrence(old, new Date("2026-11-30T12:00:00Z"))?.toISOString()).toBe("2026-11-30T12:15:00.000Z");
+    expect(latestOccurrence(old as Extract<typeof old, { kind: "recurring" }>, new Date("2026-11-30T12:07:00Z"))?.toISOString()).toBe("2026-11-30T12:00:00.000Z");
   });
 });
 

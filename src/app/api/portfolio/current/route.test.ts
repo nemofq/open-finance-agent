@@ -85,6 +85,30 @@ describe("GET /api/portfolio/current", () => {
     expect(data.holdings[0].valuation.marketValue).toBeGreaterThan(0);
   });
 
+  it("filters by a symbol of letters, digits, dots and hyphens, and refuses any other shape", async () => {
+    const current = await import("./route");
+    const get = (symbol: string) => {
+      const url = new URL("http://localhost/api/portfolio/current");
+      url.searchParams.set("symbol", symbol);
+      return current.GET(new Request(url));
+    };
+
+    for (const symbol of ["AAPL", "aapl", " AAPL ", "BRK.B", "BRK-B", "0700.HK", "-", ".", "A".repeat(32)]) {
+      const res = await get(symbol);
+      expect(res.status, symbol).toBe(200);
+      const { holdings } = (await res.json()) as { holdings: unknown[] };
+      expect(holdings, symbol).toHaveLength(symbol.trim().toUpperCase() === "AAPL" ? 1 : 0);
+    }
+    // An empty symbol is no filter at all.
+    expect(((await (await get("  ")).json()) as { holdings: unknown[] }).holdings).toHaveLength(1);
+
+    for (const symbol of ["BRK/B", "BRK\\B", "BRK\\-B", "BRK_B", "BRK B", "A,B", "$AAPL", "^GSPC", "ES=F", "AAPL\nMSFT", "A".repeat(33)]) {
+      const res = await get(symbol);
+      expect(res.status, symbol).toBe(400);
+      expect(await res.json(), symbol).toEqual({ error: "Invalid symbol." });
+    }
+  });
+
   it("keeps the response visibly incomplete when the quote provider fails", async () => {
     const current = await import("./route");
     mockGetBatchQuotes.mockRejectedValueOnce(new QuoteProviderError("provider unavailable", ["AAPL"]));

@@ -39,8 +39,6 @@ export const modelAliases: readonly ModelAlias[] = [
   { type: "cloudflare-ai-gateway", from: "claude-opus-5.5", name: "Claude Opus 5.5", pricing: { input: 4, output: 20 }, to: "claude-opus-5-5" },
   { type: "cloudflare-ai-gateway", from: "claude-sonnet-4.5", name: "Claude Sonnet 4.5 (latest)", pricing: { input: 3, output: 15 }, to: "claude-sonnet-4-5" },
   { type: "cloudflare-ai-gateway", from: "claude-sonnet-4.6", name: "Claude Sonnet 4.6", pricing: { input: 3, output: 15 }, to: "claude-sonnet-4-6" },
-  // Together renamed DeepSeek V4 Pro to its dated id.
-  { type: "together", from: "deepseek-ai/DeepSeek-V4-Pro", name: "DeepSeek V4 Pro", pricing: { input: 1.74, output: 3.48 }, to: "deepseek-ai/DeepSeek-V4-Pro-0813" },
   // pi-ai 1.1.0 → 1.2.0: nothing renamed. Retired without a successor: google-vertex
   // gemini-flash-latest and gemini-flash-lite-latest (moving aliases, not one model), opencode
   // fledge-alpha-free, and vercel-ai-gateway alibaba/qwen-3.6-max-preview,
@@ -75,7 +73,6 @@ export const modelAliases: readonly ModelAlias[] = [
   { type: "github-copilot", from: "mai-code-1-flash-picker", name: "MAI-Code-1-Flash", pricing: { input: 0.75, output: 4.5 }, to: "mai-code-1.1-flash" },
   { type: "opencode", from: "deepseek-v4-flash-vision-exp", name: "DeepSeek V4 Flash Vision Exp", pricing: { input: 0.14, output: 0.28 }, to: "deepseek-v4.1-flash" },
   { type: "together", from: "deepseek-ai/DeepSeek-V4-Flash-0731", name: "DeepSeek V4 Flash 0731", pricing: { input: 0.14, output: 0.28 }, to: "deepseek-ai/DeepSeek-V4.1-Flash" },
-  { type: "together", from: "MiniMaxAI/MiniMax-M2.7", name: "MiniMax-M2.7", pricing: { input: 0.3, output: 1.2 }, to: "MiniMaxAI/MiniMax-M3" },
   { type: "xiaomi", from: "mimo-v2.5", name: "MiMo-V2.5", pricing: { input: 0.14, output: 0.28 }, to: "mimo-v2.6-flash" },
   { type: "xiaomi", from: "mimo-v2.5-pro", name: "MiMo-V2.5-Pro", pricing: { input: 0.435, output: 0.87 }, to: "mimo-v2.6-pro" },
   { type: "xiaomi", from: "mimo-v2.5-pro-ultraspeed", name: "MiMo-V2.5-Pro-UltraSpeed", pricing: { input: 1.305, output: 2.61 }, to: "mimo-v2.6-pro-ultraspeed" },
@@ -94,14 +91,79 @@ export const modelAliases: readonly ModelAlias[] = [
   // arcee-ai/trinity-large-thinking, openai/gpt-3.5-turbo, gpt-4-turbo, gpt-4.1-nano-batch,
   // gpt-4.1-nano-fast and o4-mini-fast, poolside/laguna-s-2.1-free, and
   // spacexai/grok-4.1-fast-non-reasoning and grok-4.1-fast-reasoning.
-  { type: "huggingface", from: "zai-org/GLM-4.5", name: "GLM-4.5", pricing: { input: 0.6, output: 2.2 }, to: "zai-org/GLM-4.7" },
-  { type: "mistral", from: "devstral-medium-2507", name: "Devstral Medium", pricing: { input: 0.4, output: 2 }, to: "devstral-2512" },
-  { type: "mistral", from: "devstral-small-2505", name: "Devstral Small 2505", pricing: { input: 0.1, output: 0.3 }, to: "labs-devstral-small-2512" },
-  { type: "mistral", from: "devstral-small-2507", name: "Devstral Small", pricing: { input: 0.1, output: 0.3 }, to: "labs-devstral-small-2512" },
   { type: "mistral", from: "mistral-large-2411", name: "Mistral Large 2.1", pricing: { input: 2, output: 6 }, to: "mistral-large-2512" },
-  { type: "mistral", from: "mistral-nemo", name: "Mistral Nemo", pricing: { input: 0.15, output: 0.15 }, to: "open-mistral-nemo" },
   { type: "opencode", from: "deepseek-v4-flash", name: "DeepSeek V4 Flash", pricing: { input: 0.14, output: 0.28 }, to: "deepseek-v4.1-flash" },
   { type: "opencode-go", from: "gemini-4-argon-contributor", name: "Gemini 4 Argon Contributor", pricing: { input: 4, output: 20 }, to: "gemini-4-argon" },
+  // pi-ai 1.5.0 → 1.5.2 (all in 1.5.1). Retired without a successor: fireworks gpt-oss-120b, inkling,
+  // nemotron-3-ultra-nvfp4 and nemotron-lightning-3p5-30b-a3b; nvidia
+  // meta/llama-3.2-11b-vision-instruct (the 90B is a different tier); and vercel-ai-gateway
+  // google/gemini-3.5-flash-batch and gemini-3.7-flash-batch (no newer Flash has a batch id).
+  { type: "vercel-ai-gateway", from: "meituan/longcat-2.5-preview", name: "LongCat 2.5 Preview", pricing: { input: 0.3, output: 1.2 }, to: "meituan/longcat-2.5" },
+  { type: "vercel-ai-gateway", from: "xiaomi/mimo-v2.5", name: "MiMo M2.5", pricing: { input: 0.119, output: 0.238 }, to: "xiaomi/mimo-v2.6-flash" },
+  { type: "vercel-ai-gateway", from: "xiaomi/mimo-v2.5-pro", name: "MiMo V2.5 Pro", pricing: { input: 0.3045, output: 0.609 }, to: "xiaomi/mimo-v2.6-pro" },
+  // pi-ai 1.5.2 → 1.6.0. huggingface zai-org/GLM-4.5 is listed again, so its 1.5.0 alias is gone.
+  // Retired without a successor: nvidia deepseek-ai/deepseek-v4.1-flash, google/diffusiongemma-26b-a4b-it,
+  // meta/llama-3.2-90b-vision-instruct, mistralai/mistral-7b-instruct-v0.3, moonshotai/kimi-k2.6,
+  // nvidia/llama-3.1-nemotron-70b-instruct, nvidia/llama-3.1-nemotron-ultra-253b-v1 and
+  // openai/gpt-oss-20b (no model of those families is left there); opencode gemini-3.1-pro (no Pro is
+  // left; Gemini 4 is a different line), glm-5.3-flash-free, inkling-2-small-free and
+  // minimax-m3.1-flash-free; qwen-token-plan and qwen-token-plan-cn deepseek-v3.2; and
+  // vercel-ai-gateway alibaba/qwen-3-235b, qwen3-coder and qwen3-next-80b-a3b-thinking,
+  // bytedance/seed-1.6 and seed-1.8 (Seed 2.1 Turbo is a different tier), inception/mercury-coder-small,
+  // minimax/minimax-m2.1-lightning, minimax-m2.5-highspeed and minimax-m2.7-highspeed (no speed tier
+  // is left), nvidia/nemotron-3-nano-30b-a3b, poolside/laguna-s-2.1 and spacexai/grok-build-0.1.
+  { type: "opencode", from: "gemini-3-flash", name: "Gemini 3 Flash", pricing: { input: 0.5, output: 3 }, to: "gemini-3.8-flash" },
+  { type: "opencode", from: "glm-5", name: "GLM-5", pricing: { input: 1, output: 3.2 }, to: "glm-5.3" },
+  { type: "opencode", from: "glm-5.1", name: "GLM-5.1", pricing: { input: 1.4, output: 4.4 }, to: "glm-5.3" },
+  { type: "opencode", from: "glm-5.2", name: "GLM-5.2", pricing: { input: 1.4, output: 4.4 }, to: "glm-5.3" },
+  { type: "opencode-go", from: "glm-5.2", name: "GLM-5.2", pricing: { input: 1.4, output: 4.4 }, to: "glm-5.3" },
+  { type: "qwen-token-plan", from: "deepseek-v4-flash", name: "DeepSeek V4 Flash", pricing: { input: 0, output: 0 }, to: "deepseek-v4.1-flash" },
+  { type: "qwen-token-plan-cn", from: "deepseek-v4-flash", name: "DeepSeek V4 Flash", pricing: { input: 0, output: 0 }, to: "deepseek-v4.1-flash" },
+  { type: "vercel-ai-gateway", from: "inception/mercury-2", name: "Mercury 2", pricing: { input: 0.25, output: 0.75 }, to: "inception/mercury-3" },
+  { type: "vercel-ai-gateway", from: "inception/mercury-2.5", name: "Mercury 2.5", pricing: { input: 0.04, output: 0.15 }, to: "inception/mercury-3" },
+  { type: "vercel-ai-gateway", from: "minimax/minimax-m2", name: "MiniMax M2", pricing: { input: 0.3, output: 1.2 }, to: "minimax/minimax-m3" },
+  // pi-ai 1.6.0 → 1.6.1. Their successors were removed too, so these earlier aliases are gone and their
+  // ids retired: mistral devstral-medium-2507, devstral-small-2505, devstral-small-2507 and mistral-nemo,
+  // and together MiniMaxAI/MiniMax-M2.7. Retired without a successor: azure and openai gpt-4,
+  // gpt-4-turbo, gpt-4.1-nano, gpt-5-chat-latest, gpt-5.3-codex-spark, o1, o1-pro, o3-mini and o4-mini;
+  // fireworks kimi-k3-spot; github-copilot gpt-5.6-terra (6.1 Terra is a new generation); google
+  // gemini-2.5-computer-use-preview-10-2025; groq llama-3.1-8b-instant and llama-3.3-70b-versatile;
+  // huggingface MiniMaxAI/MiniMax-M1-80k and Qwen/Qwen3-VL-235B-A22B-Thinking; mistral devstral-2512,
+  // devstral-latest, devstral-medium-latest, labs-devstral-small-2512, labs-leanstral-1-5-1,
+  // mistral-small-2506 (Small 4 is a new generation), open-mistral-nemo and pixtral-12b; nvidia
+  // meta/muse-glimmer-30b; opencode kimi-k2.5 and kimi-k2.6 (K3 is a new generation) and
+  // longcat-2.5-free; opencode-go longcat-2.5-free; together MiniMaxAI/MiniMax-M3 (M3.1 Flash is a
+  // different tier) and thinkingmachines/Inkling; and vercel-ai-gateway alibaba/qwen3-max-thinking and
+  // anthropic/claude-sonnet-4.5-batch.
+  { type: "azure", from: "gpt-4o-2024-05-13", name: "GPT-4o (2024-05-13)", pricing: { input: 5, output: 15 }, to: "gpt-4o" },
+  { type: "github-copilot", from: "claude-opus-5", name: "Claude Opus 5", pricing: { input: 5, output: 25 }, to: "claude-opus-5.5" },
+  { type: "google", from: "gemini-3.1-flash-lite-preview", name: "Gemini 3.1 Flash Lite Preview", pricing: { input: 0.25, output: 1.5 }, to: "gemini-3.1-flash-lite" },
+  { type: "groq", from: "qwen/qwen3.6-27b", name: "Qwen3.6 27B", pricing: { input: 0.6, output: 3 }, to: "qwen/qwen3.8-27b" },
+  { type: "huggingface", from: "Qwen/Qwen3-235B-A22B", name: "Qwen3 235B-A22B", pricing: { input: 0.2, output: 0.8 }, to: "Qwen/Qwen3-235B-A22B-Instruct-2507" },
+  { type: "mistral", from: "mistral-large-4-0-8", name: "Mistral Large 4.0.8", pricing: { input: 0.7, output: 2.1 }, to: "mistral-large-4" },
+  { type: "mistral", from: "mistral-medium-2505", name: "Mistral Medium 3", pricing: { input: 0.4, output: 2 }, to: "mistral-medium-2604" },
+  { type: "mistral", from: "mistral-medium-2508", name: "Mistral Medium 3.1", pricing: { input: 0.4, output: 2 }, to: "mistral-medium-2604" },
+  { type: "mistral", from: "mistral-medium-3.5", name: "Mistral Medium 3.5", pricing: { input: 1.5, output: 7.5 }, to: "mistral-medium-2604" },
+  { type: "openai", from: "gpt-4o-2024-05-13", name: "GPT-4o (2024-05-13)", pricing: { input: 5, output: 15 }, to: "gpt-4o" },
+  { type: "opencode-go", from: "longcat-2.0", name: "LongCat-2.0", pricing: { input: 0.3, output: 1.2 }, to: "longcat-2.5" },
+  { type: "opencode-go", from: "mimo-v2.5", name: "MiMo V2.5", pricing: { input: 0.14, output: 0.28 }, to: "mimo-v2.6-flash" },
+  { type: "opencode-go", from: "mimo-v2.5-pro", name: "MiMo V2.5 Pro", pricing: { input: 0.435, output: 0.87 }, to: "mimo-v2.6-pro" },
+  // pi-ai 1.6.1 → 1.7.0. Together dropped DeepSeek V4 Pro 0813, so the 1.1.0 alias to it is gone and
+  // deepseek-ai/DeepSeek-V4-Pro is retired with it. Retired without a successor: amazon-bedrock
+  // Claude Sonnet 4 (apac, eu, global and us; Sonnet 4.5 is a new generation), eu.anthropic.claude-fable-5
+  // and jp.anthropic.claude-sonnet-5 (no newer Fable or Sonnet is left in those regions) and
+  // us.amazon.nova-premier-v1:0; ant-ling Ling-2.6-1T, Ling-2.6-flash and Ring-2.6-1T (Ling 3 is a new
+  // generation); cloudflare-ai-gateway and cloudflare-workers-ai deepseek-v4-pro-0813, kimi-k2.6,
+  // kimi-k2.7-code, nemotron-3-120b-a12b, qwen3-30b-a3b-fp8 and glm-5.3-flash (GLM-5.3 is a different
+  // tier); and together openai/gpt-oss-120b.
+  { type: "amazon-bedrock", from: "jp.anthropic.claude-opus-5", name: "Claude Opus 5 (JP)", pricing: { input: 5.5, output: 27.5 }, to: "jp.anthropic.claude-opus-5-5" },
+  { type: "cloudflare-ai-gateway", from: "workers-ai/@cf/deepseek-ai/deepseek-v4-flash-0731", name: "DeepSeek V4 Flash 0731", pricing: { input: 0.44, output: 1.32 }, to: "workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017" },
+  { type: "cloudflare-ai-gateway", from: "workers-ai/@cf/zai-org/glm-5.2", name: "Glm 5.2", pricing: { input: 1.4, output: 4.4 }, to: "workers-ai/@cf/zai-org/glm-5.3" },
+  { type: "cloudflare-workers-ai", from: "@cf/deepseek-ai/deepseek-v4-flash-0731", name: "DeepSeek V4 Flash 0731", pricing: { input: 0.44, output: 1.32 }, to: "@cf/deepseek-ai/deepseek-v4.1-flash-1017" },
+  { type: "cloudflare-workers-ai", from: "@cf/zai-org/glm-5.2", name: "Glm 5.2", pricing: { input: 1.4, output: 4.4 }, to: "@cf/zai-org/glm-5.3" },
+  { type: "qwen-token-plan", from: "qwen4-max-preview", name: "Qwen4 Max Preview", pricing: { input: 0, output: 0 }, to: "qwen4-max" },
+  { type: "qwen-token-plan-cn", from: "qwen4-max-preview", name: "Qwen4 Max Preview", pricing: { input: 0, output: 0 }, to: "qwen4-max" },
+  { type: "qwen-token-plan-individual", from: "qwen4-max-preview", name: "Qwen4 Max Preview", pricing: { input: 0, output: 0 }, to: "qwen4-max" },
 ];
 
 export function modelAlias(type: LlmProviderType, id: string): ModelAlias | undefined {

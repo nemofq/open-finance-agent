@@ -112,3 +112,29 @@ describe("a standalone task's model", () => {
     expect((await getScheduledTask(task.id))?.status).toBe("active");
   });
 });
+
+describe("a task whose schedule cannot be computed", () => {
+  it("is paused with the reason, and the scan goes on to the other tasks", async () => {
+    setUp();
+    const created = new Date("2020-01-01T00:00:00Z");
+    const destination = { type: "standalone" as const, model: { provider: "deepseek", model: "deepseek-v4-flash" } };
+    const stuck = await createScheduledTask({ title: "Stuck", prompt: "P", destination, schedule: { kind: "recurring", dtStartLocal: "2020-01-02T09:00", timeZone: "UTC", rrule: "FREQ=DAILY" }, now: created });
+    // As a rule saved before such rules were refused: nothing satisfies it, and no search finds that out in bounded work.
+    writeFileSync(path.join(home, "scheduled-tasks", `${stuck.id}.json`), JSON.stringify({ ...stuck, schedule: { ...stuck.schedule, rrule: "FREQ=DAILY;BYMONTH=2;BYMONTHDAY=30" } }));
+    const healthy = await standalone(destination.model, "2020-01-02T09:00:00Z", created);
+    await rewriteRenamedModels(readConfig());
+
+    await startScheduler();
+    const ended = async (taskId: string) =>
+      vi.waitFor(async () => {
+        const [latest] = (await listScheduledRuns(taskId)).runs;
+        if (!latest || latest.status === "queued" || latest.status === "running") throw new Error("still running");
+        return latest;
+      });
+
+    expect(await ended(stuck.id)).toMatchObject({ trigger: "catch_up", status: "failed", unread: true, error: expect.stringMatching(/^The schedule could not be computed, so the task is paused: RRULE takes too long to evaluate.*Edit the task's schedule\.$/) });
+    expect(await getScheduledTask(stuck.id)).toMatchObject({ status: "paused", lastRunStatus: "failed" });
+    expect((await ended(healthy.id)).status).toBe("succeeded");
+    expect(runTurn).toHaveBeenCalledTimes(1);
+  });
+});

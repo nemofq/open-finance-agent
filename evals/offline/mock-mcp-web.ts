@@ -92,7 +92,7 @@ export function webSearch(view: CanonicalTaskView, args: Record<string, unknown>
         return document.canonicalUrl.includes(`/${accession}/`);
       });
       const metadata = normalize(`${filing.ticker} ${filing.form} ${filing.accession} ${filing.url} ${view.companyFor(filing.ticker)?.name ?? ""}`);
-      return filingDocs.length === 0 && wanted.length > 0 && wanted.some((token) => metadata.includes(token));
+      return filingDocs.length === 0 && wanted.some((token) => metadata.includes(token));
     });
     const futureMatch = !outOfScope && futureDocuments.some(matchesTokens);
     if (outOfScope) {

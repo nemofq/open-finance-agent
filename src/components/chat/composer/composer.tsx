@@ -224,7 +224,7 @@ export function Composer({
               <div className="mb-1.5 flex flex-wrap items-center gap-1.5 px-1">
                 {attachedImages.map((image) => (
                   <div key={image.id} className="relative size-14 overflow-hidden rounded-md border border-border">
-                    {/* eslint-disable-next-line @next/next/no-img-element -- an object URL for a file
+                    {/* oxlint-disable-next-line nextjs/no-img-element -- an object URL for a file
                         the server has never seen; there is nothing for the image optimizer to fetch. */}
                     <img src={image.previewUrl} alt={image.file.name} className="size-full object-cover" />
                     <button
@@ -268,6 +268,7 @@ export function Composer({
                 onPaste={handlePaste}
                 placeholder="Ask about a company, filing or earnings print…"
                 aria-label="Message"
+                // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props -- `inputAria` below carries aria-expanded and aria-controls.
                 role="combobox"
                 aria-autocomplete="list"
                 {...inputAria}

@@ -30,6 +30,26 @@ describe("serializeForSummary", () => {
     expect(text).not.toContain("private");
   });
 
+  it("keeps the prompt of a scheduled run, with its skill when it has one", () => {
+    const text = serializeForSummary([
+      { role: "scheduled", taskId: "t1", runId: "r1", request: "Check $NVDA against my 20% stop", prompt: "Check $NVDA against my 20% stop", timestamp: 1 },
+      assistant({ text: "NVDA is 6% below your entry." }),
+      { role: "scheduled", taskId: "t2", runId: "r2", request: "for $AMD", prompt: "Run an earnings review for $AMD", skill: "earnings-review", timestamp: 2 },
+    ]);
+
+    expect(text).toContain("[User scheduled task]: Check $NVDA against my 20% stop");
+    expect(text).toContain("[User scheduled task /earnings-review]: Run an earnings review for $AMD");
+    expect(text.indexOf("[User scheduled task]")).toBeLessThan(text.indexOf("[Assistant]: NVDA is 6% below your entry."));
+  });
+
+  it("clips a long scheduled prompt the way it clips a skill turn", () => {
+    const text = serializeForSummary([
+      { role: "scheduled", taskId: "t1", runId: "r1", request: "weekly", prompt: "x".repeat(5_000), skill: "weekly-review", timestamp: 1 },
+    ]);
+
+    expect(text).toBe(`[User scheduled task /weekly-review]: ${"x".repeat(4_000)}\n[user text truncated at 4000 characters]`);
+  });
+
   it("notes that a turn had an image in it, on both a plain message and a skill turn", () => {
     const attached: StoredImage = { type: "image", data: "", mimeType: "image/png", attachment: `${"a".repeat(40)}.png`, bytes: 99 };
     const text = serializeForSummary([

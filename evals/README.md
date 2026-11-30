@@ -82,8 +82,10 @@ record run whose capture failed, never for a low score.
 | `--observe` | Run the policy rules in observe mode: verdicts are recorded, nothing is blocked. |
 | `--baseline <name>` | Also write the run's summary to `evals/baselines/<name>.json`; see [Comparing runs](#comparing-runs) for when it is refused and how to name it. |
 | `--checkpoint <path>` | Checkpoint written after every task cell. An offline run writes `offline-eval-checkpoint.json` in the `--out` folder unless told otherwise. |
-| `--resume <path>` | Skip the cells a checkpoint of the same run already holds; a cell saved with a harness, infrastructure or judge error runs again. |
-| `--judge-only <path>` | Finish a saved run JSON: judge the results whose judgement is missing or failed, with the run's own judge and judge thinking, so `--judge` and `--judge-thinking` are refused beside it. A run written before results recorded their diagnostics is refused. Takes `--baseline`. |
+| `--resume <path>` | Skip the cells a checkpoint of the same run already holds; a cell saved with a harness or infrastructure error runs again. A cell whose answer is saved but whose judgement is missing or failed is graded again from the checkpoint, without another agent turn. |
+| `--defer-judge` | Run the agents only and save their answers ungraded, for `--judge-only` to grade later; see [Running the agents and the judge separately](#running-the-agents-and-the-judge-separately). `--judge` is still required, and records the judge the answers will be graded with. Refuses `--baseline` and `--compare`, which belong to the stage that finishes the run. |
+| `--judge-only <path>` | Finish a saved run JSON: judge the results whose judgement is missing or failed, with the run's own judge and judge thinking, so `--judge` and `--judge-thinking` are refused beside it. The new run file is saved after every grade, and the stage stops when the judge's account refuses it (a usage limit, exhausted credit), leaving the rest waiting. A run written before results recorded their diagnostics is refused. Takes `--baseline`. |
+| `--judge-limit <n>` | With `--judge-only`: grade at most n answers in this stage, then stop. |
 | `--rescore <path>` | Recompute v2 integrity and semantic scores from a saved run's full traces, write a new file and leave the original untouched. With `--task`, only those tasks are rescored and every other result keeps its grades, which is how a rubric change to one task reaches the committed rows; that needs a v2 run graded at the same `--judge-repeat`. |
 | `--traces <path>` | With `--rescore` on a trace-stripped baseline: the run it came from. Each rescored task takes its traces from the same agent, task and repeat there, and the answers must match. |
 | `--compare <baseline>` | Compare the completed or rescored run with a same-version baseline using matched task/repeat pairs and regression gates. |
@@ -208,8 +210,63 @@ caps it at 49. The judge never sees the deterministic score. Its packet contains
 visible answer and report prose, relevant evidence excerpts, policy checks, time boundary and data
 gaps instead of a dump of every tool output.
 
+Judge prompt **v10** keeps the first 6,000 characters and tail evidence-tag lines from each
+selected output. Figures in the final answer and successfully delivered reports select additional
+original-source windows (220 characters of context on either side, overlapping windows merged),
+capped at 2,400 characters including window markers per output. Numeric selection recognises
+English number words through hundreds, scale words, rounding and table-unit changes using the
+shared figure matcher. Selection compares absolute values so a signed answer can retrieve a
+filing's direction-in-prose wording, including singular `basis point`. Matching a number selects
+context; the judge must still check entity, metric, period, units and direction. Middle calls outside
+the first/last eight can contribute windows for figures still missing, capped at 6,000 supplementary
+characters across those calls. These budgets
+can leave evidence unseen; absence from a truncated packet alone does not establish invention.
+
+Audit saved traces without model calls:
+
+```bash
+node --import tsx scripts/audit-judge-evidence.ts \
+  --output evals/results/judge-evidence-audit.json /path/to/saved/results
+```
+
+The audit reconstructs v9 versus v10 visibility, includes delivered report prose, and records
+candidate figures hidden by head truncation or call filtering, recovered figures and budget
+misses, plus per-task totals and evidence character counts. It excludes unversioned summary-only
+files explicitly and counts identical answer/trace records once. This measures candidate evidence
+visibility, not the rate of historical judge errors; a matching value can describe another metric.
+
+The committed baselines are all judge prompt v10. A run graded with an older prompt keeps its
+version, and a partial `--rescore --task` cannot retain those grades under a v10 header: use a
+separate task-only validation run for a small study, or rescore the whole trace-bearing run.
+Stripped baselines cannot supply the missing traces themselves.
+
 With `--judge-repeat 3`, each item uses repeated votes and a median aggregation. A baseline still
 requires three task repeats and three judge votes per answer; there is no anchor-calibration gate.
+
+### Running the agents and the judge separately
+
+A judge on a sign-in with a usage window may not be able to grade a whole run in one go, and an
+agent's price may be about to change. The two halves can be run apart:
+
+```bash
+# 1. The agents only. Answers and traces are saved; nothing is graded.
+pnpm eval --agent <provider/model> --judge <provider/model> --thinking <level> \
+  --judge-thinking <level> --repeat 3 --judge-repeat 3 --defer-judge
+
+# 2. Grade in stages, each taking the file the last one wrote.
+pnpm eval --judge-only evals/results/run-<timestamp>.json --judge-limit 36
+pnpm eval --judge-only evals/results/run-<timestamp>-<n>.json
+
+# 3. The stage that grades the last answer can promote the run.
+pnpm eval --judge-only evals/results/run-<timestamp>-<n>.json --baseline <name>
+```
+
+The deferred run records the judge, its thinking level and `--judge-repeat`, and every stage grades
+with exactly those, so the result is the same as a run graded inline. A stage never spends an agent
+turn. It writes a new run file, saved after every grade, and prints the command for the next stage
+while answers still wait. It stops on its own when the judge's account refuses a request; the
+refused answer is left as it was. An ungraded answer is unscored, not zero, and a deferred run exits
+with success when that is all that is missing.
 
 ### Result status
 
@@ -224,7 +281,8 @@ the primary ranking metric; timeout/error cells are excluded from conditional qu
 
 ## Comparing runs
 
-The committed baselines are benchmark v2, judge prompt v9 with three grades per answer. A v1 run
+The committed baselines are benchmark v2, judge prompt v10, with three grades per answer, all
+judged by the same model. A v1 run
 file stays readable, but v2 refuses to compare it directly: rescore a trace-bearing v1 run first.
 Committed baselines omit traces and therefore cannot be rescored. `--compare` requires the same benchmark and judge-prompt
 versions, task order and repeat count, then reports paired expected-score delta, a one-sided 95% bootstrap lower bound,
@@ -263,9 +321,8 @@ The summary's header prints all of them (`Thinking`, `Judge thinking`, `Policy`,
 `Tasks: <n> × <repeats>`, `Benchmark version`), and the run JSON holds them as `thinking`,
 `judgeThinking`, `policyMode`, `repeat` and `benchmarkVersion`. The Model column names the agent,
 and its header, `Model (avg@<repeats>)`, the repeats every row shares; Thinking effort is the
-agent's thinking level, and Judge model names
-the judge followed by its thinking level when one was set; policy mode and benchmark version go in
-the note under the table. Each row is one run, promoted with `--baseline`, and also gets a section
+agent's thinking level. The judge, its thinking level, policy mode and benchmark version go in the
+note under the table, since every row shares them. Each row is one run, promoted with `--baseline`, and also gets a section
 in [evals/baselines/README.md](baselines/README.md) with its per-task scores, taken from the
 baseline's `results` (`node scripts/baseline-section.mjs <baseline.json>` prints its Scores, Critical
 caps and Diagnostics lines and per-task table; the Agent, Judge, Commit and Cost lines are written by
@@ -283,10 +340,10 @@ Each column comes from the agent's entry in `agentSummaries` of the run or basel
 | Total (/100) | `expectedUserScore`, with the points critical caps took off it as "−x capped": per answer, `integrityScore` + `qualityScore` − `totalScore`, averaged over all answers |
 | Integrity (/40) | `averageIntegrityScore` |
 | Judged (/60) | `averageSemanticScore` |
-| Avg. cost per run | each of `results[].metrics.tokens` at the provider's list prices, summed, ÷ repeats; see below |
+| Avg. cost (run) | each of `results[].metrics.tokens` at the provider's list prices, summed, ÷ repeats; see below |
 | Avg. run time | `metrics.latencyMs` × tasks; the summary's `Mean latency` row × tasks |
-| Avg. output tokens per run | `metrics.tokens.output` ÷ repeats |
-| Avg. tool calls per run | the length of each `results[].toolCalls`, summed, ÷ repeats (run JSON only) |
+| Avg. output tokens (run) | `metrics.tokens.output` ÷ repeats |
+| Avg. tool calls (run) | the length of each `results[].toolCalls`, summed, ÷ repeats (run JSON only) |
 
 Expected user score includes valid model failures as zero, while Integrity and Judged average the
 completed answers only (`qualityOnCompleted` is their combined total); invalid infrastructure,
@@ -336,14 +393,16 @@ scores, deterministic notes and judge feedback) to `evals/results/`; `--keep` al
 data folder.
 
 - **`judge_error`**: judge the missing results again from the saved agent traces, with the run's
-  own judge: `pnpm eval --judge-only evals/results/run-<timestamp>.json`.
+  own judge: `pnpm eval --judge-only evals/results/run-<timestamp>.json`. `--resume` on the run's
+  checkpoint does the same for those cells while it runs the ones still missing.
 - **`agent_budget`**: the turn reached its model-call limit, or its research rounds stopped finding
   anything new or kept failing. The tool traces in the run file show which.
 - **`agent_timeout`**: the turn reached its deadline, usually a slow endpoint or long reasoning. A
   lower `--thinking` level can shorten each request.
 - **`infra_error`**: the provider kept failing through its retries, or refused the account: a
-  rejected key, exhausted credit or quota, or a spending limit (HTTP 401, 402 or 403). The result is
-  invalid and unscored, and `--resume` runs it again once the account is fixed.
+  rejected key, exhausted credit or quota, a spending limit (HTTP 401, 402 or 403), or a ChatGPT
+  sign-in's usage limit. The result is invalid and unscored, and `--resume` runs it again once the
+  account is fixed or the usage window resets.
 
 ## Maintaining the dataset
 

@@ -26,7 +26,7 @@ export async function GET(): Promise<Response> {
 async function forgetRemovedProviders(before: AppConfig, after: AppConfig): Promise<void> {
   const kept = new Set(after.llm.providers.map((provider) => provider.id));
   for (const { id } of before.llm.providers.filter((provider) => !kept.has(provider.id))) {
-    await logoutProvider(after, id).catch((err) => console.error(`[settings] could not forget the credentials of ${id}:`, err));
+    await logoutProvider(after, id).catch((err: unknown) => console.error(`[settings] could not forget the credentials of ${id}:`, err));
   }
 }
 

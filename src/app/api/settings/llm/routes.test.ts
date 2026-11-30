@@ -50,7 +50,7 @@ const post = (url: string, body: unknown, contentType = "application/json") =>
 function stubModelList() {
   const fetchMock = vi.fn<typeof fetch>(async () => Response.json({ data: [] }));
   vi.stubGlobal("fetch", fetchMock);
-  return () => (fetchMock.mock.calls.at(-1)?.[1]?.headers as Record<string, string>).Authorization;
+  return () => (fetchMock.mock.calls.at(-1)?.[1]?.headers as Record<string, string> | undefined)?.Authorization;
 }
 
 describe("GET /api/settings/llm/models", () => {

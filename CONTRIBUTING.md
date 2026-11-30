@@ -75,6 +75,10 @@ The `browser` job installs headless Chromium
 pnpm test:browser
 ```
 
+`pnpm lint` runs oxlint with the rules in `.oxlintrc.json`, some of which read types, so it
+generates the route types first. Oxlint skips a rule name it does not know without a word: after
+adding one, break it on purpose once to see it fire.
+
 `pnpm test` runs vitest over `src/**/*.test.ts` and `evals/**/*.test.ts` offline, never the
 benchmark. Anything that touches a real network sits behind a guard and is skipped by default.
 `pnpm test:browser` starts the production build on a scratch data folder with a scripted model

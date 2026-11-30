@@ -117,7 +117,7 @@ function inlineHtml(text: string, ctx: RenderContext): string {
   text = stripMarkdownLinks(text);
   const tickers = new Set(ctx.ledger.list().flatMap((entry) => entry.entity?.ticker ? [entry.entity.ticker] : []));
   for (const ticker of tickers) {
-    if (!/^[A-Z][A-Z.\-]{0,9}$/.test(ticker)) continue;
+    if (!/^[A-Z][A-Z.-]{0,9}$/.test(ticker)) continue;
     const escaped = ticker.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     text = text.replace(new RegExp(`(?<![$\\w])${escaped}(?![\\w])`, "g"), () => `$${ticker}`);
   }

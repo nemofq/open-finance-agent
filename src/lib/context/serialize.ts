@@ -9,7 +9,8 @@ import { tokenChars } from "./tokens";
 /**
  * What the summarizer reads: the stubbed transcript and the evidence index, never
  * raw payloads. pi's own `serializeConversation` is not used because it drops the app's custom
- * messages, and a `/skill` turn is exactly the user instruction a checkpoint must quote.
+ * messages, and a `/skill` turn or a scheduled run is exactly the user instruction a checkpoint
+ * must quote.
  */
 
 /** Tool results are already stubbed by layer 2; this is the backstop for anything that is not. */
@@ -57,6 +58,13 @@ export function serializeForSummary(messages: AgentMessage[]): string {
         break;
       case "compaction":
         parts.push(`[Checkpoint]: ${message.summary}`);
+        break;
+      // The model was sent this prompt as a user turn, so the checkpoint has to be able to quote it.
+      case "scheduled":
+        parts.push(`[User scheduled task${message.skill ? ` /${message.skill}` : ""}]: ${clipUser(message.prompt)}`);
+        break;
+      // The prompt and tool declarations are rebuilt for every request. Named so that a new role has to choose.
+      case "system":
         break;
     }
   }

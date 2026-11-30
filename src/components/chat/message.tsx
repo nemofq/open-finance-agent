@@ -72,7 +72,7 @@ function Thumbnail({ image, single }: { image: MessageImage; single: boolean }) 
       rel="noreferrer"
       className={cn("block overflow-hidden", single ? "rounded-xl" : "rounded-lg")}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- these are the session's own
+      {/* oxlint-disable-next-line nextjs/no-img-element -- these are the session's own
           uploads, served from an API route or still an object URL; neither can be optimized. */}
       <img
         src={src}

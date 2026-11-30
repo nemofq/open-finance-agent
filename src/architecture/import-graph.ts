@@ -1,6 +1,6 @@
 /**
- * The repository's import graph, read with the TypeScript parser rather than matched with patterns,
- * for the dependency rules in `architecture.test.ts`. Test support: nothing in the app imports it.
+ * The repository's import graph, read with a parser (oxc) rather than matched with patterns, for
+ * the dependency rules in `architecture.test.ts`. Test support: nothing in the app imports it.
  *
  * Paths are repository-relative with forward slashes on every OS, so a rule prints the same
  * dependency path everywhere. Only literal specifiers are seen; an `import()` of a computed string
@@ -8,7 +8,7 @@
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
-import ts from "typescript";
+import { parseSync } from "oxc-parser";
 
 export interface ImportEdge {
   /** As written: `@/lib/paths`, `./render`, `node:fs`, `exceljs`. */
@@ -43,87 +43,136 @@ const CODE = /\.(?:tsx?|mts|mjs|js)$/;
 const TEST = /\.test\.tsx?$/;
 const RESOLVE_SUFFIXES = ["", ".ts", ".tsx", ".mts", ".mjs", ".js", ".json", "/index.ts", "/index.tsx"];
 
-const isExported = (node: ts.Node) =>
-  ts.canHaveModifiers(node) && (ts.getModifiers(node) ?? []).some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword);
+/** A syntax node as oxc returns it: ESTree with the TypeScript extensions, offsets in `start`. */
+interface SyntaxNode {
+  type: string;
+  start: number;
+  [field: string]: unknown;
+}
+
+const isNode = (value: unknown): value is SyntaxNode =>
+  typeof value === "object" && value !== null && "type" in value && typeof value.type === "string";
+const child = (node: SyntaxNode, field: string): SyntaxNode | undefined => {
+  const value = node[field];
+  return isNode(value) ? value : undefined;
+};
+const list = (node: SyntaxNode, field: string): SyntaxNode[] => {
+  const value = node[field];
+  return Array.isArray(value) ? value.filter(isNode) : [];
+};
+/** Every node directly under this one, in source order whatever order the fields come in. */
+const children = (node: SyntaxNode): SyntaxNode[] =>
+  Object.values(node)
+    .flatMap((value) => (Array.isArray(value) ? value.filter(isNode) : isNode(value) ? [value] : []))
+    .sort((a, b) => a.start - b.start);
+
+const isString = (node: SyntaxNode | undefined): node is SyntaxNode & { value: string } =>
+  node?.type === "Literal" && typeof node.value === "string";
+/** An identifier's name, a string-literal name's text (`export { a as "b c" }`), `#name` for a private one. */
+const nameOf = (node: SyntaxNode | undefined): string => {
+  if (isString(node)) return node.value;
+  const name = typeof node?.name === "string" ? node.name : "";
+  return node?.type === "PrivateIdentifier" ? `#${name}` : name;
+};
+/** A literal specifier: a string, or a template with nothing interpolated. */
+const literalText = (node: SyntaxNode | undefined): string | undefined => {
+  if (isString(node)) return node.value;
+  if (node?.type !== "TemplateLiteral" || list(node, "expressions").length > 0) return undefined;
+  const value = list(node, "quasis")[0]?.value;
+  return typeof value === "object" && value !== null && "cooked" in value && typeof value.cooked === "string" ? value.cooked : undefined;
+};
+
+/** Declarations that export their own name, `export default function name` included. */
+const NAMED_DECLARATIONS = new Set([
+  "FunctionDeclaration", "TSDeclareFunction", "ClassDeclaration", "TSInterfaceDeclaration", "TSTypeAliasDeclaration", "TSEnumDeclaration",
+]);
+/** After `export default`, these are declarations; anything else is an expression being exported. */
+const DEFAULT_DECLARATIONS = new Set(["FunctionDeclaration", "TSDeclareFunction", "ClassDeclaration", "TSInterfaceDeclaration"]);
+
+/** `export { a }`, `export … from`, `export *`: an export that declares nothing itself. */
+const isExportList = (node: SyntaxNode) =>
+  node.type === "ExportAllDeclaration" || (node.type === "ExportNamedDeclaration" && child(node, "declaration") === undefined);
 
 /** What one module imports, exports, declares at its top and calls, from its source text alone. */
 export function parseModule(fileName: string, source: string): ParsedModule {
-  const kind = fileName.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-  const file = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, kind);
+  // Every file is read as TypeScript, `.mjs` and `.js` too: it is a superset of what they hold.
+  const { program, errors } = parseSync(fileName, source, { lang: fileName.endsWith("x") ? "tsx" : "ts", sourceType: "module" });
+  const [failure] = errors;
+  if (failure) throw new Error(`${fileName}: ${failure.message}`);
+  // The walk below reads fields by name, so the typed tree is taken as plain nodes from here on.
+  const top: readonly unknown[] = program.body;
+  const statements = top.filter(isNode);
   const imports: ParsedImport[] = [];
   const exports = new Set<string>();
   const calls = new Set<string>();
   const directives: string[] = [];
 
-  for (const statement of file.statements) {
-    if (!ts.isExpressionStatement(statement) || !ts.isStringLiteral(statement.expression)) break;
-    directives.push(statement.expression.text);
+  for (const statement of statements) {
+    const expression = statement.type === "ExpressionStatement" ? child(statement, "expression") : undefined;
+    if (!isString(expression)) break;
+    directives.push(expression.value);
   }
   // `export {}` only marks a file as a module; `export default x` passes an import on.
-  const passesOn = (statement: ts.Statement) => ts.isExportDeclaration(statement)
-    ? statement.moduleSpecifier !== undefined || (statement.exportClause !== undefined && ts.isNamedExports(statement.exportClause) && statement.exportClause.elements.length > 0)
-    : ts.isExportAssignment(statement) && ts.isIdentifier(statement.expression);
-  const body = file.statements.slice(directives.length).filter((statement) => !ts.isEmptyStatement(statement));
-  const barrel = body.some(passesOn) && body.every((statement) => passesOn(statement) || ts.isImportDeclaration(statement));
-  for (const statement of file.statements) {
-    if (!isExported(statement)) continue;
-    if (ts.isVariableStatement(statement)) {
-      for (const declaration of statement.declarationList.declarations) {
-        if (ts.isIdentifier(declaration.name)) exports.add(declaration.name.text);
+  const passesOn = (statement: SyntaxNode) => {
+    if (statement.type === "ExportAllDeclaration") return true;
+    if (isExportList(statement)) return child(statement, "source") !== undefined || list(statement, "specifiers").length > 0;
+    if (statement.type === "ExportDefaultDeclaration") return child(statement, "declaration")?.type === "Identifier";
+    return statement.type === "TSExportAssignment" && child(statement, "expression")?.type === "Identifier";
+  };
+  const body = statements.slice(directives.length).filter((statement) => statement.type !== "EmptyStatement");
+  const barrel = body.some(passesOn) && body.every((statement) => passesOn(statement) || statement.type === "ImportDeclaration");
+  for (const statement of statements) {
+    if (statement.type !== "ExportNamedDeclaration" && statement.type !== "ExportDefaultDeclaration") continue;
+    const declaration = child(statement, "declaration");
+    if (declaration?.type === "VariableDeclaration") {
+      for (const declarator of list(declaration, "declarations")) {
+        const id = child(declarator, "id");
+        if (id?.type === "Identifier") exports.add(nameOf(id));
       }
-    } else if ((ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)) && statement.name) {
-      exports.add(statement.name.text);
-    } else if (ts.isInterfaceDeclaration(statement) || ts.isTypeAliasDeclaration(statement) || ts.isEnumDeclaration(statement)) {
-      exports.add(statement.name.text);
+    } else if (declaration && NAMED_DECLARATIONS.has(declaration.type) && child(declaration, "id")) {
+      exports.add(nameOf(child(declaration, "id")));
     }
   }
 
-  const visit = (node: ts.Node): void => {
-    if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
-      const clause = node.importClause;
-      const bindings = clause?.namedBindings;
-      const named = bindings && ts.isNamedImports(bindings) ? bindings.elements : undefined;
-      const names = [
-        ...(clause?.name ? ["default"] : []),
-        ...(bindings && ts.isNamespaceImport(bindings) ? ["*"] : []),
-        ...(named ?? []).map((element) => (element.propertyName ?? element.name).text),
-      ];
-      const allTypes = !clause?.name && named !== undefined && named.length > 0 && named.every((element) => element.isTypeOnly);
-      const typeOnly = clause?.phaseModifier === ts.SyntaxKind.TypeKeyword || allTypes;
-      imports.push({ specifier: node.moduleSpecifier.text, typeOnly, dynamic: false, names });
-    } else if (ts.isExportDeclaration(node)) {
-      const clause = node.exportClause;
-      const named = clause && ts.isNamedExports(clause) ? clause.elements : undefined;
-      for (const element of named ?? []) exports.add(element.name.text);
-      if (clause && ts.isNamespaceExport(clause)) exports.add(clause.name.text);
-      if (node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
-        const allTypes = named !== undefined && named.length > 0 && named.every((element) => element.isTypeOnly);
-        const names = named ? named.map((element) => (element.propertyName ?? element.name).text) : ["*"];
-        imports.push({ specifier: node.moduleSpecifier.text, typeOnly: node.isTypeOnly || allTypes, dynamic: false, names });
+  const visit = (node: SyntaxNode): void => {
+    if (node.type === "ImportDeclaration") {
+      const specifiers = list(node, "specifiers");
+      const named = specifiers.filter((specifier) => specifier.type === "ImportSpecifier");
+      const names = specifiers.map((specifier) =>
+        specifier.type === "ImportDefaultSpecifier" ? "default" : specifier.type === "ImportNamespaceSpecifier" ? "*" : nameOf(child(specifier, "imported")));
+      const allTypes = named.length > 0 && named.length === specifiers.length && named.every((specifier) => specifier.importKind === "type");
+      imports.push({ specifier: nameOf(child(node, "source")), typeOnly: node.importKind === "type" || allTypes, dynamic: false, names });
+    } else if (isExportList(node)) {
+      const all = node.type === "ExportAllDeclaration";
+      const named = list(node, "specifiers");
+      for (const element of named) exports.add(nameOf(child(element, "exported")));
+      if (all && child(node, "exported")) exports.add(nameOf(child(node, "exported")));
+      const from = child(node, "source");
+      if (from) {
+        const allTypes = named.length > 0 && named.every((element) => element.exportKind === "type");
+        const names = all ? ["*"] : named.map((element) => nameOf(child(element, "local")));
+        imports.push({ specifier: nameOf(from), typeOnly: node.exportKind === "type" || allTypes, dynamic: false, names });
       }
-    } else if (ts.isExportAssignment(node)) {
+    } else if (node.type === "TSExportAssignment" || (node.type === "ExportDefaultDeclaration" && !DEFAULT_DECLARATIONS.has(child(node, "declaration")?.type ?? ""))) {
       exports.add("default");
-    } else if (
-      ts.isImportEqualsDeclaration(node) &&
-      ts.isExternalModuleReference(node.moduleReference) &&
-      ts.isStringLiteral(node.moduleReference.expression)
-    ) {
-      imports.push({ specifier: node.moduleReference.expression.text, typeOnly: node.isTypeOnly, dynamic: false, names: ["*"] });
-    } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal)) {
-      imports.push({ specifier: node.argument.literal.text, typeOnly: true, dynamic: false, names: [] });
-    } else if (ts.isCallExpression(node)) {
-      const [argument] = node.arguments;
-      if (node.expression.kind === ts.SyntaxKind.ImportKeyword) {
-        if (argument && ts.isStringLiteralLike(argument)) imports.push({ specifier: argument.text, typeOnly: false, dynamic: true, names: [] });
-      } else if (ts.isIdentifier(node.expression)) {
-        calls.add(node.expression.text);
-      } else if (ts.isPropertyAccessExpression(node.expression)) {
-        calls.add(node.expression.name.text);
-      }
+    } else if (node.type === "TSImportEqualsDeclaration") {
+      const reference = child(node, "moduleReference");
+      const required = reference?.type === "TSExternalModuleReference" ? child(reference, "expression") : undefined;
+      if (isString(required)) imports.push({ specifier: required.value, typeOnly: node.importKind === "type", dynamic: false, names: ["*"] });
+    } else if (node.type === "TSImportType") {
+      const from = child(node, "source");
+      if (isString(from)) imports.push({ specifier: from.value, typeOnly: true, dynamic: false, names: [] });
+    } else if (node.type === "ImportExpression") {
+      const specifier = literalText(child(node, "source"));
+      if (specifier !== undefined) imports.push({ specifier, typeOnly: false, dynamic: true, names: [] });
+    } else if (node.type === "CallExpression") {
+      const callee = child(node, "callee");
+      if (callee?.type === "Identifier") calls.add(nameOf(callee));
+      else if (callee?.type === "MemberExpression" && callee.computed !== true) calls.add(nameOf(child(callee, "property")));
     }
-    ts.forEachChild(node, visit);
+    for (const next of children(node)) visit(next);
   };
-  visit(file);
+  for (const statement of statements) visit(statement);
   return { imports, exports: [...exports], directives, calls: [...calls], barrel };
 }
 

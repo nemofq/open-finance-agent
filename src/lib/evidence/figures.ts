@@ -215,7 +215,7 @@ function signsNumber(text: string, signStart: number): boolean {
 function inParentheses(text: string, start: number, end: number, formatted = false): boolean {
   const before = text.slice(Math.max(0, start - 2), start);
   const after = text.slice(end, end + 3);
-  if (!/\($/.test(before.replace(/\s$/, "")) || !/^\s?\)/.test(after)) return false;
+  if (!before.replace(/\s$/, "").endsWith("(") || !/^\s?\)/.test(after)) return false;
   const opening = text.lastIndexOf("(", start);
   const prefix = text.slice(Math.max(0, opening - 70), opening);
   const suffix = text.slice(text.indexOf(")", end) + 1).replace(/^[\s*_'"“”]+/, "");

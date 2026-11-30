@@ -48,7 +48,7 @@ describe("Tavily requests", () => {
   it("fetch whole pages and rank their passages here", async () => {
     const result = await (await tools()).get("web_fetch")?.execute("f", { urls: [page.url], query: "outlook revenue" });
     expect(extract).toHaveBeenCalledWith([page.url], { extractDepth: "basic", format: "markdown" });
-    const text = String((result?.content[0] as { text?: string }).text);
+    const text = String((result?.content[0] as { text?: string } | undefined)?.text);
     expect(text).toContain("The outlook calls for revenue of $32.5 billion.");
     expect(text).not.toContain("Intro.");
   });

@@ -41,8 +41,8 @@ function hooksFor(overrides: Options = {}) {
   const turn = testTurn({ ledger, mode: overrides.mode ?? "enforce", skill: overrides.skill });
   const context = testRules(turn, { tools, tickers: knownEntities(ledger, []).tickers }, overrides.messages ?? []);
   const concern = policy(context);
-  concern.beforeTurn!(turn, []);
-  delivery.beforeTurn!(turn, []);
+  void concern.beforeTurn!(turn, []);
+  void delivery.beforeTurn!(turn, []);
   const composed = compose([delivery, concern], { tools, skillsIndex: [] }, turn);
   const hooks = { ...composed.agentOptions,
     state: context.state,
