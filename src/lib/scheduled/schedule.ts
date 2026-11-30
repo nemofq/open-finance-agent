@@ -57,7 +57,7 @@ function normalizedRrule(value: string): string {
   // RRule validates BYxxx, COUNT and UNTIL syntax. Keeping keys uppercase makes storage stable.
   const canonical = [...fields.entries()].map(([key, field]) => `${key}=${field}`).join(";");
   const rule = RRule.fromString(`RRULE:${canonical}`);
-  if (!rule.options.freq && rule.options.freq !== 0) throw new RangeError("Invalid RRULE");
+  if (typeof rule.options.freq !== "number") throw new RangeError("Invalid RRULE");
   return canonical;
 }
 

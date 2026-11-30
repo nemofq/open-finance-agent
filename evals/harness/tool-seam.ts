@@ -166,7 +166,7 @@ export function createToolSeam(options: ToolSeamOptions): ToolSeam {
         events,
       };
     },
-    offlineOutcomes: () => ({ ...(mock?.audit().outcomes ?? {}) }),
+    offlineOutcomes: () => ({ ...mock?.audit().outcomes }),
     close: async () => {
       if (mock) await mock.close();
     },

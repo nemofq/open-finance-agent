@@ -468,7 +468,7 @@ function addAlpha(operation: string, args: JsonObject, value: unknown, taskId: s
     const feed = (Array.isArray(parsed.feed) ? parsed.feed : []).filter((item): item is JsonObject => {
       if (!isRecord(item) || typeof item.url !== "string") return false;
       const date = alphaDate(item.time_published);
-      return Boolean(date && atOrBeforeCutoff(date, cutoff, asOfTime) && /^https:\/\//.test(item.url));
+      return Boolean(date && atOrBeforeCutoff(date, cutoff, asOfTime) && item.url.startsWith("https://"));
     });
     const timeTo = alphaDate(args?.time_to || cutoff);
     if (timeTo > cutoff) return;

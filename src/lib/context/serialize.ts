@@ -58,6 +58,10 @@ export function serializeForSummary(messages: AgentMessage[]): string {
       case "compaction":
         parts.push(`[Checkpoint]: ${message.summary}`);
         break;
+      // Neither has ever reached the summarizer. Named so that a new role has to choose.
+      case "scheduled":
+      case "system":
+        break;
     }
   }
 

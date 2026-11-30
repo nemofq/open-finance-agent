@@ -3,7 +3,7 @@
 import { Children, cloneElement, isValidElement, type ReactNode } from "react";
 import { TickerHoverCard } from "./ticker-hover-card";
 
-const CASHTAG = /(?<![\$\\\w])\$[A-Z]{1,5}(?:\.[A-Z])?\b(?!\$)/g;
+const CASHTAG = /(?<![$\\\w])\$[A-Z]{1,5}(?:\.[A-Z])?\b(?!\$)/g;
 
 /** Elements whose text is code or math and must never be tokenised. */
 const OPAQUE_TAGS = new Set(["code", "pre", "math"]);

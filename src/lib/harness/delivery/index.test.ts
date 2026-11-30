@@ -23,7 +23,7 @@ const call: ToolCall = { name: "create_report", id: "r1", args: { spec: {} } };
 const result = (isError: boolean): ToolOutcome => ({ content: [{ type: "text", text: isError ? "Rejected: missing src" : "Created" }], details: undefined, isError });
 const start = (overrides: Parameters<typeof testTurn>[0] = {}) => {
   const turn = testTurn(overrides);
-  delivery.beforeTurn!(turn, []);
+  void delivery.beforeTurn!(turn, []);
   return turn;
 };
 

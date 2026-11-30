@@ -24,7 +24,7 @@ const runSchema = z.object({
 async function runFiles(input: string): Promise<string[]> {
   if ((await stat(input)).isFile()) return [path.resolve(input)];
   const entries = await readdir(input, { withFileTypes: true });
-  const nested = await Promise.all(entries.map((entry) => entry.isDirectory() ? runFiles(path.join(input, entry.name)) :
+  const nested = await Promise.all(entries.map(async (entry) => entry.isDirectory() ? runFiles(path.join(input, entry.name)) :
     /^run-.*\.json$/.test(entry.name) ? [path.resolve(input, entry.name)] : []));
   return nested.flat().sort();
 }

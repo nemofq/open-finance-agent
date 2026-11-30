@@ -1,0 +1,104 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "nextjs", "jsx-a11y", "import"],
+  "categories": { "correctness": "error" },
+  "options": { "typeAware": true, "reportUnusedDisableDirectives": "error" },
+  "rules": {
+    "react/display-name": "error",
+    "react/jsx-no-comment-textnodes": "error",
+    "react/no-unescaped-entities": "error",
+    "react/require-render-return": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "react/incompatible-library": "warn",
+    "react/unsupported-syntax": "warn",
+    "nextjs/google-font-display": "warn",
+    "nextjs/google-font-preconnect": "warn",
+    "nextjs/next-script-for-ga": "warn",
+    "nextjs/no-async-client-component": "warn",
+    "nextjs/no-before-interactive-script-outside-document": "warn",
+    "nextjs/no-css-tags": "warn",
+    "nextjs/no-head-element": "warn",
+    "nextjs/no-img-element": "warn",
+    "nextjs/no-page-custom-font": "warn",
+    "nextjs/no-styled-jsx-in-document": "warn",
+    "nextjs/no-title-in-document-head": "warn",
+    "nextjs/no-typos": "warn",
+    "nextjs/no-unwanted-polyfillio": "warn",
+    "import/no-anonymous-default-export": "warn",
+    "jsx-a11y/alt-text": ["warn", { "elements": ["img"], "img": ["Image"] }],
+    "jsx-a11y/aria-props": "warn",
+    "jsx-a11y/aria-proptypes": "warn",
+    "jsx-a11y/aria-unsupported-elements": "warn",
+    "jsx-a11y/role-has-required-aria-props": "warn",
+    "jsx-a11y/role-supports-aria-props": "warn",
+    "no-var": "error",
+    "prefer-const": "error",
+    "prefer-rest-params": "error",
+    "prefer-spread": "error",
+    "no-array-constructor": "error",
+    "no-unused-expressions": "warn",
+    "no-unused-vars": ["warn", { "argsIgnorePattern": "^$", "varsIgnorePattern": "^$", "caughtErrorsIgnorePattern": "^$", "destructuredArrayIgnorePattern": "^$" }],
+    "typescript/ban-ts-comment": "error",
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/no-unsafe-function-type": "error",
+
+    // Type-aware rules beyond the correctness category, chosen because each catches a real bug.
+    "typescript/no-misused-promises": ["error", { "checksVoidReturn": { "attributes": false } }],
+    "typescript/switch-exhaustiveness-check": ["error", { "considerDefaultExhaustiveForUnions": true }],
+    "typescript/return-await": ["error", "error-handling-correctness-only"],
+    "typescript/only-throw-error": "error",
+    "typescript/prefer-promise-reject-errors": "error",
+    "typescript/use-unknown-in-catch-callback-variable": "error",
+    "typescript/no-unsafe-enum-comparison": "error",
+    "typescript/restrict-plus-operands": "error",
+    "typescript/no-mixed-enums": "error",
+    "typescript/related-getter-setter-pairs": "error",
+    // A failed type guard narrows its argument to never, and the error message still quotes it.
+    "typescript/restrict-template-expressions": ["error", { "allowNever": true }],
+
+    // Correctness rules left off, each for a reason.
+    // Parsed provider JSON is `unknown`, and `String(value ?? "")` over it is the house idiom.
+    "typescript/no-base-to-string": "off",
+    // Concerns and seams are closures written with method shorthand; none reads `this`.
+    "typescript/unbound-method": "off",
+    // The attachment parsers strip control characters on purpose.
+    "no-control-regex": "off",
+    // `[...listeners]` snapshots a set that a listener may change while it is being walked.
+    "unicorn/no-useless-spread": "off",
+    "unicorn/no-new-array": "off",
+    // These fight deliberate markup (Base UI render props, wrapping labels, the report card) that
+    // eslint-config-next never checked either.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/label-has-associated-control": "off",
+    "jsx-a11y/control-has-associated-label": "off",
+    "jsx-a11y/iframe-has-title": "off",
+    "jsx-a11y/click-events-have-key-events": "off",
+    "jsx-a11y/no-static-element-interactions": "off",
+    "jsx-a11y/no-noninteractive-element-interactions": "off",
+    "jsx-a11y/no-noninteractive-element-to-interactive-role": "off",
+    "jsx-a11y/no-noninteractive-tabindex": "off"
+  },
+  "overrides": [
+    // The dataset compiler and chart scripts format untyped JSON by hand.
+    { "files": ["scripts/**"], "rules": { "typescript/restrict-template-expressions": "off" } },
+    {
+      "files": ["src/**/*.{ts,tsx}", "evals/**/*.ts"],
+      "excludeFiles": ["**/*.test.{ts,tsx}"],
+      "rules": { "typescript/no-non-null-assertion": "error" }
+    },
+    {
+      "files": ["src/app/api/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": ["error", {
+          "paths": [{ "name": "next/server", "importNames": ["NextResponse"], "message": "Answer with Response.json or jsonError from src/app/api/http.ts." }]
+        }]
+      }
+    }
+  ],
+  "ignorePatterns": [".next/**", "out/**", "build/**", "next-env.d.ts", "public/pdf.worker.min.mjs", ".claude/**"]
+}

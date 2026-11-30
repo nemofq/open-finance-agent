@@ -88,7 +88,7 @@ export async function runTurn(input: TurnInput): Promise<TurnResult> {
       sink,
       queue: queueWrite,
       generate: () => generate({ config, model, sessionId: session.id, text, skill, tickers: extractCashtags(text) }),
-    }).catch((err) => console.error("[titles] write failed:", err));
+    }).catch((err: unknown) => console.error("[titles] write failed:", err));
   }
 
   const drainChecks = () => {

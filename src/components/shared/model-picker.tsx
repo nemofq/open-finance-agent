@@ -138,6 +138,7 @@ export function ModelPicker({
           <Button
             variant={compact ? "ghost" : "outline"}
             size={compact ? "xs" : "default"}
+            // oxlint-disable-next-line jsx-a11y/role-has-required-aria-props -- the popover trigger adds aria-expanded and aria-controls.
             role="combobox"
             className={cn(
               "min-w-0 font-normal",

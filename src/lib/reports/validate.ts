@@ -230,6 +230,9 @@ function walkBlock(
       surfaces.push({ ...where, text: textContent(sanitizeHtml(block.html)) });
       return;
     }
+    // Nothing to read until `evidenceTable` builds it into a table.
+    case "evidence_table":
+      return;
   }
 }
 
