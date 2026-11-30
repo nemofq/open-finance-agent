@@ -22,9 +22,9 @@ We believe what sets one harness apart from another is what it **ENFORCES** and 
 hold:
 
 - **Trusted sources come first.** Research draws on professional data such as SEC EDGAR filings,
-  Alpha Vantage, StockFit and any MCP server, and every source carries a trust tier, from 1 for
-  filings to 4 for the open web. The open web is only a fallback, and a number backed by the web
-  alone is flagged as unverified.
+  Alpha Vantage and any MCP server, and every source carries a trust tier, from 1 for filings to 4
+  for the open web. The open web is only a fallback, and a number backed by the web alone is
+  flagged as unverified.
 - **The model does no mental math.** It writes Python against a purpose-built finance library, and
   an isolated sandbox runs it, so every derived number is computed, not predicted token by token.
 - **Every number traces back to its source.** Each number in an answer or report is recorded in a

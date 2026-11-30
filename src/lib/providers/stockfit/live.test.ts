@@ -50,4 +50,16 @@ live("StockFit against the real server", () => {
     expect(details.periods?.every((period) => period <= oldest.period)).toBe(true);
     expect(details.asOf).toBe(oldest.dateFiled);
   }, 60_000);
+
+  it("ends price history at the cutoff, as unadjusted closes, on a historical turn", async () => {
+    // Within the two years of prices the free plan serves.
+    const asOf = new Date(Date.now() - 365 * 86_400_000).toISOString().slice(0, 10);
+    const tools = await stockfitModule.createTools(config, offlineContext({ asOf }));
+    const prices = tools.find((candidate) => candidate.label === "price_history");
+    if (!prices) throw new Error("price_history was not built");
+    const details = (await prices.execute("live-2", { symbol: "MSFT" })).details as StructuredDetails;
+    expect(details.facts?.[0]?.metric).toBe("close");
+    expect(details.asOf! <= asOf).toBe(true);
+    expect(details.table?.rows.length).toBeGreaterThan(100);
+  }, 60_000);
 });

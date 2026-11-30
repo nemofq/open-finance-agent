@@ -32,7 +32,7 @@ beforeEach(() => {
   listTools.mockResolvedValue({ tools: fixtureTools });
   callTool.mockImplementation(async (request: { name: string }) => {
     if (request.name === "list_available_tools_of_current_plan") {
-      return { content: [{ type: "text", text: JSON.stringify({ currentTier: "free", totalTools: 124, accessibleCount: 34, tools: [] }) }] };
+      return { content: [{ type: "text", text: JSON.stringify({ currentTier: "free", totalTools: 124, accessibleCount: 34, tools: names.map((name) => ({ name })) }) }] };
     }
     return { content: [{ type: "text", text: fixtureBody(request.name) }] };
   });
@@ -68,9 +68,28 @@ describe("StockFit connection", () => {
   });
 
   it("reports the key's plan when validated, and refuses a key the server rejects", async () => {
-    expect(await stockfitModule.validate?.(config)).toMatchObject({ ok: true, message: expect.stringContaining("free plan: 34 of 124") });
+    expect(await stockfitModule.validate?.(config)).toEqual({ ok: true, message: "Connected. free plan: 34 of 124 tools available." });
     callTool.mockResolvedValueOnce({ content: [{ type: "text", text: "Error 401: invalid token" }], isError: true });
     expect(await stockfitModule.validate?.(config)).toMatchObject({ ok: false, message: expect.stringContaining("Settings › Data connections") });
+  });
+
+  it("names the allowed tools the key's plan lacks", async () => {
+    const message = (await stockfitModule.validate?.({ ...config, allowTools: [...names, "insider_transactions"] }))?.message;
+    expect(message).toBe("Connected. free plan: 34 of 124 tools available. Not on this plan, so the agent's calls to them will fail: insider_transactions.");
+  });
+
+  it("says so when the plan check answers with something other than a plan", async () => {
+    callTool.mockResolvedValueOnce({ content: [{ type: "text", text: "<html>maintenance</html>" }] });
+    expect(await stockfitModule.validate?.(config)).toEqual({ ok: false, message: expect.stringMatching(/^StockFit accepted the key but answered the plan check/) });
+  });
+
+  it("marks the plan each paid tool needs in the picker", () => {
+    const options = stockfitModule.settings.find((setting) => setting.key === "allowTools")?.options ?? [];
+    const label = (value: string) => options.find((option) => option.value === value)?.label;
+    expect(label("financials_income_statement")).toBe("financials_income_statement");
+    expect(label("lookup_search")).toBe("lookup_search");
+    expect(label("insider_transactions")).toBe("insider_transactions (Pro)");
+    expect(label("fund_holdings")).toBe("fund_holdings (Starter or Pro)");
   });
 });
 
@@ -99,6 +118,16 @@ describe("StockFit requests", () => {
     expect(historical).toMatchObject({ symbol: "FIXT", period: "quarter", splitAdjust: false });
     expect(historical.limit).toBeGreaterThan(4);
     expect(live).toEqual({ symbol: "FIXT", period: "quarter" });
+  });
+
+  it("asks for unadjusted price bars ending at the cutoff on a historical turn", async () => {
+    await (await tool("price_history", "2025-06-30")).execute("call-1", { symbol: "FIXT" });
+    expect(callTool.mock.calls[0]?.[0].arguments).toEqual({ symbol: "FIXT", to: "2025-06-30", adjusted: false });
+  });
+
+  it("fails a call whose answer is a refusal rather than data", async () => {
+    callTool.mockResolvedValueOnce({ content: [{ type: "text", text: "Daily request quota exceeded." }] });
+    await expect((await tool("company_details")).execute("call-1", { symbol: "FIXT" })).rejects.toThrow("StockFit company_details: Daily request quota exceeded.");
   });
 
   it("registers a historical statement as evidence holding only what was filed by then", async () => {

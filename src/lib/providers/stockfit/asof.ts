@@ -43,11 +43,18 @@ function periodsSince(asOf: string, today: string, quarterly: boolean): number {
  * The arguments of a fixed as-of turn. Split adjustment rescales old EPS and share counts by splits
  * after the cutoff while their source filing stays old, so values are asked for as filed. A statement
  * returns its latest periods, which a past cutoff would trim away entirely, so the request reaches
- * back by the periods since the cutoff, plus one for the filing lag.
+ * back by the periods since the cutoff, plus one for the filing lag; the server may clamp that to
+ * what the key's plan serves. Price history ends at the cutoff, and its closes are unadjusted, since
+ * an adjusted close deducts distributions paid after the cutoff.
  */
 export function asOfArgs(args: Record<string, unknown>, accepts: ReadonlySet<string>, asOf: string, today: string): Record<string, unknown> {
   const next = { ...args };
   if (accepts.has("splitAdjust")) next.splitAdjust = false;
+  if (accepts.has("adjusted")) next.adjusted = false;
+  if (accepts.has("to")) {
+    const to = isoDay(args.to);
+    if (!to || to > asOf) next.to = asOf;
+  }
   if (accepts.has("limit") && accepts.has("period")) {
     const requested = typeof args.limit === "number" && args.limit > 0 ? args.limit : DEFAULT_PERIODS;
     const quarterly = String(args.period ?? "annual").toLowerCase() === "quarter";
@@ -130,6 +137,7 @@ function trimStatements(payload: unknown, asOf: string): TrimOutcome {
   if (!changed) return { kind: "unchanged", notes: [] };
   const notes = [`Point-in-time: trimmed to values filed on or before ${asOf}.`];
   if (removed > 0) notes.push(`Removed ${removed} value${removed === 1 ? "" : "s"} that a filing after ${asOf} revised.`);
+  if (kept.length === 0) notes.push(historyNote(`No period in this response was filed by ${asOf}.`, "the latest fiscal year or four quarters of a statement"));
   return { kind: "trimmed", payload: kept, notes };
 }
 
@@ -143,23 +151,31 @@ function withheldTtm(toolName: string, asOf: string): TrimOutcome {
   };
 }
 
+/** Why a historical response came back empty: each plan serves a limited history. */
+function historyNote(lead: string, freeDepth: string): string {
+  return `${lead} StockFit serves only the history the key's plan includes (on the free plan, ${freeDepth}). SEC EDGAR has the filings from before then.`;
+}
+
 /* ----------------------------------------------------------------- prices */
 
-function trimPrices(payload: unknown, asOf: string): TrimOutcome {
-  const basis = `Point-in-time: closes are on today's split basis, and adjusted closes also deduct distributions paid after ${asOf}.`;
+function trimPrices(args: Record<string, unknown>, payload: unknown, asOf: string): TrimOutcome {
+  const basis = args.adjusted === false
+    ? "Point-in-time: closes are on today's split basis, with no distributions deducted."
+    : `Point-in-time: closes are on today's split basis, and adjusted closes also deduct distributions paid after ${asOf}.`;
   if (!isRecord(payload) || !Array.isArray(payload.data)) return { kind: "unchanged", notes: [basis] };
 
   const data = payload.data.filter((bar) => {
     const day = Array.isArray(bar) ? barDay(bar[0]) : undefined;
     return day !== undefined && day <= asOf;
   });
+  const notes = data.length === 0 ? [basis, historyNote(`No bar on or before ${asOf} came back.`, "the last two years of prices")] : [basis];
   const latestDay = isRecord(payload.latestQuote) ? isoDay(payload.latestQuote.ts) : undefined;
   const dropLatest = "latestQuote" in payload && (latestDay === undefined || latestDay > asOf);
-  if (data.length === payload.data.length && !dropLatest) return { kind: "unchanged", notes: [basis] };
+  if (data.length === payload.data.length && !dropLatest) return { kind: "unchanged", notes };
 
   const trimmed: JsonObject = Object.fromEntries(Object.entries(payload).filter(([key]) => !(dropLatest && key === "latestQuote")));
   trimmed.data = data;
-  return { kind: "trimmed", payload: trimmed, notes: [`Point-in-time: trimmed to bars on or before ${asOf}.`, basis] };
+  return { kind: "trimmed", payload: trimmed, notes: [`Point-in-time: trimmed to bars on or before ${asOf}.`, ...notes] };
 }
 
 /* --------------------------------------------------------------- dispatch */
@@ -170,6 +186,6 @@ export function trimToAsOf(toolName: string, args: Record<string, unknown>, payl
     if (String(args.period ?? "").toLowerCase() === "ttm") return withheldTtm(toolName, asOf);
     return trimStatements(payload, asOf);
   }
-  if (toolName === PRICE_HISTORY_TOOL) return trimPrices(payload, asOf);
+  if (toolName === PRICE_HISTORY_TOOL) return trimPrices(args, payload, asOf);
   return { kind: "unchanged", notes: [] };
 }

@@ -124,11 +124,13 @@ the one still missing.
   fundamentals, earnings history and calendar, transcripts, news sentiment, rates, CPI and ETF
   profiles, behind a tool allowlist you control, with identical calls cached for 15 minutes by
   default (the Cache TTL setting). It also adds its company names to the `$` autocomplete.
-- **StockFit** (optional key, free plan available) through its official MCP server: financial
-  statements whose facts each name the filing they came from, price history, EPS and dividend
-  history, filings, company details and news; paid plans add segments, footnotes, ownership and
-  fund holdings. Statements and price history honour a point-in-time cutoff by filing date. Same
-  tool allowlist and Cache TTL settings as Alpha Vantage.
+- **StockFit** (optional key) through its official MCP server: financial statements whose facts
+  each name the filing they came from, price history, EPS and dividend history, filings, company
+  details and news. Some tools need a paid StockFit plan; the Tools list marks them, and Validate
+  names any you picked that your key's plan lacks. Statements and price history honour a
+  point-in-time cutoff by filing date, within the history your plan serves: the free plan returns
+  a statement's latest fiscal year or four quarters and two years of prices, so a historical
+  question further back relies on EDGAR. Same tool allowlist and Cache TTL settings as Alpha Vantage.
 - **Any MCP server**, added here as a data connection or under General tools as a general tool;
   see [extending.md](extending.md#mcp-server) for the difference.
 

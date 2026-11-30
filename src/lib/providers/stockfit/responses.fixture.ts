@@ -74,12 +74,23 @@ export const priceHistory = {
 };
 
 const selector = { symbol: { type: "string" }, cik: { type: "integer" } };
+const statement = {
+  ...selector,
+  currency: { type: "string" },
+  includeSourceDetails: { type: "boolean" },
+  period: { type: "string" },
+  limit: { type: "integer" },
+  splitAdjust: { type: "boolean" },
+};
 
-/** What `tools/list` returns for the fixture tools: their argument names, which `prepareArgs` reads. */
+/**
+ * What `tools/list` returns for the fixture tools: their argument names, which `prepareArgs` reads,
+ * as the real server declared them in November 2026.
+ */
 export const fixtureTools = [
-  { name: "financials_income_statement", inputSchema: { type: "object", properties: { ...selector, period: { type: "string" }, limit: { type: "integer" }, currency: { type: "string" }, splitAdjust: { type: "boolean" } } } },
-  { name: "financials_balance_sheet", inputSchema: { type: "object", properties: { ...selector, period: { type: "string" }, currency: { type: "string" }, splitAdjust: { type: "boolean" } } } },
-  { name: "price_history", inputSchema: { type: "object", properties: { ...selector, from: { type: "string" }, to: { type: "string" }, adjusted: { type: "boolean" } } } },
+  { name: "financials_income_statement", inputSchema: { type: "object", properties: statement } },
+  { name: "financials_balance_sheet", inputSchema: { type: "object", properties: statement } },
+  { name: "price_history", inputSchema: { type: "object", properties: { ...selector, resolution: { type: "string" }, from: { type: "string" }, to: { type: "string" }, adjusted: { type: "boolean" } } } },
   { name: "company_details", inputSchema: { type: "object", properties: selector } },
 ];
 

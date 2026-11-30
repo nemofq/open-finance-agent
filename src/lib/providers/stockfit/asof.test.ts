@@ -53,6 +53,12 @@ describe("statement rows", () => {
     expect(trimmed(trimToAsOf("financials_income_statement", {}, undated, "2026-01-01"))).toEqual([]);
   });
 
+  it("says why nothing is left when every period was filed after the cutoff", () => {
+    const outcome = income("2025-07-01");
+    expect(trimmed(outcome)).toEqual([]);
+    expect(outcome.kind === "trimmed" && outcome.notes.at(-1)).toMatch(/No period in this response was filed by 2025-07-01\. .*the latest fiscal year or four quarters.*SEC EDGAR/);
+  });
+
   it("withholds a trailing-twelve-month total", () => {
     const outcome = income("2025-08-15", { symbol: "FIXT", period: "TTM" });
     expect(outcome.kind).toBe("withheld");
@@ -71,7 +77,18 @@ describe("price history", () => {
   it("says closes are restated even when nothing was cut", () => {
     const outcome = trimToAsOf("price_history", {}, priceHistory, "2025-12-31");
     expect(outcome.kind).toBe("unchanged");
-    expect(outcome.kind === "unchanged" && outcome.notes).toHaveLength(1);
+    expect(outcome.kind === "unchanged" && outcome.notes).toEqual([expect.stringContaining("adjusted closes also deduct distributions paid after 2025-12-31")]);
+  });
+
+  it("describes unadjusted closes as carrying no distributions", () => {
+    const outcome = trimToAsOf("price_history", { adjusted: false }, priceHistory, "2025-12-31");
+    expect(outcome.kind === "unchanged" && outcome.notes).toEqual(["Point-in-time: closes are on today's split basis, with no distributions deducted."]);
+  });
+
+  it("says why no bar is left when the cutoff predates the history served", () => {
+    const empty = { ...priceHistory, data: [] };
+    const outcome = trimToAsOf("price_history", { adjusted: false }, empty, "2022-06-30");
+    expect(outcome.kind === "trimmed" && outcome.notes.at(-1)).toMatch(/No bar on or before 2022-06-30 came back\. .*two years of prices/);
   });
 });
 
@@ -80,7 +97,15 @@ describe("as-of arguments", () => {
 
   it("asks for values as filed from every tool that would otherwise split-adjust them", () => {
     expect(asOfArgs({ symbol: "FIXT", splitAdjust: true }, new Set(["symbol", "splitAdjust"]), "2025-06-30", "2025-07-01")).toEqual({ symbol: "FIXT", splitAdjust: false });
-    expect(asOfArgs({ symbol: "FIXT" }, new Set(["symbol", "from", "to"]), "2025-06-30", "2025-07-01")).toEqual({ symbol: "FIXT" });
+    expect(asOfArgs({ symbol: "FIXT" }, new Set(["symbol"]), "2025-06-30", "2025-07-01")).toEqual({ symbol: "FIXT" });
+  });
+
+  it("asks for unadjusted price bars that end at the cutoff", () => {
+    const prices = new Set(["symbol", "from", "to", "adjusted"]);
+    expect(asOfArgs({ symbol: "FIXT" }, prices, "2025-06-30", "2026-11-30")).toEqual({ symbol: "FIXT", to: "2025-06-30", adjusted: false });
+    expect(asOfArgs({ symbol: "FIXT", to: "2026-01-31", adjusted: true }, prices, "2025-06-30", "2026-11-30")).toMatchObject({ to: "2025-06-30", adjusted: false });
+    expect(asOfArgs({ symbol: "FIXT", from: "2025-01-01", to: "2025-03-31" }, prices, "2025-06-30", "2026-11-30")).toMatchObject({ from: "2025-01-01", to: "2025-03-31" });
+    expect(asOfArgs({ symbol: "FIXT", to: "last month" }, prices, "2025-06-30", "2026-11-30").to).toBe("2025-06-30");
   });
 
   it("reaches back past the periods filed since the cutoff, which trimming removes", () => {
