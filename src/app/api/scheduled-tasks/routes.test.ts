@@ -72,6 +72,11 @@ describe("/api/scheduled-tasks", () => {
     expect(rrule.status).toBe(400);
     expect(await rrule.json()).toMatchObject({ code: "invalid_task" });
 
+    // A rule that parses but that nothing satisfies: refused here, not searched to the year 9999.
+    const empty = await create({ title: "T", prompt: "P", destination: { type: "chat", sessionId: chat.id }, schedule: { ...schedule, rrule: "FREQ=DAILY;BYMONTH=2;BYMONTHDAY=30" } });
+    expect(empty.status).toBe(400);
+    expect(await empty.json()).toEqual({ code: "invalid_task", error: "RRULE takes too long to evaluate: no run was found within 100,000 periods of its frequency" });
+
     const task = (await (await create({ title: "T", prompt: "P", destination: { type: "chat", sessionId: chat.id }, schedule })).json()) as ScheduledTask;
     await createScheduledRun({ taskId: task.id, trigger: "manual", scheduledFor: new Date().toISOString(), status: "queued" });
     const { DELETE } = await import("./[id]/route");

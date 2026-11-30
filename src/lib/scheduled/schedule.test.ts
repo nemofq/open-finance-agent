@@ -60,6 +60,45 @@ describe("scheduled recurrence", () => {
   });
 });
 
+describe("a rule rrule cannot search in bounded work", () => {
+  const at = { kind: "recurring" as const, dtStartLocal: "2026-04-01T08:00", timeZone: "UTC" };
+  const now = new Date("2026-04-01T00:00:00Z");
+
+  it("is refused when stepping by its interval never reaches an allowed time", () => {
+    // From 08:00 every second hour is even, and every second minute too: rrule stepped for ever.
+    expect(() => normalizeSchedule({ ...at, rrule: "FREQ=HOURLY;INTERVAL=2;BYHOUR=9" }, now)).toThrow("RRULE never runs: from its start time, stepping by INTERVAL=2 never reaches a time its BYHOUR allows");
+    expect(() => normalizeSchedule({ ...at, rrule: "FREQ=MINUTELY;INTERVAL=2;BYMINUTE=1" }, now)).toThrow("RRULE never runs");
+    expect(() => normalizeSchedule({ ...at, rrule: "FREQ=MINUTELY;INTERVAL=120;BYHOUR=9" }, now)).toThrow("RRULE never runs");
+    // The same rules from a start they can step from are fine.
+    const fits = normalizeSchedule({ ...at, dtStartLocal: "2026-04-01T09:01", rrule: "FREQ=HOURLY;INTERVAL=2;BYHOUR=9" }, now);
+    expect(nextOccurrence(fits, now)?.toISOString()).toBe("2026-04-01T09:01:00.000Z");
+    expect(nextOccurrence(normalizeSchedule({ ...at, dtStartLocal: "2026-04-01T09:01", rrule: "FREQ=MINUTELY;INTERVAL=2;BYMINUTE=1" }, now), now)?.toISOString()).toBe("2026-04-01T09:01:00.000Z");
+  });
+
+  it("is refused when no run is found within the step budget", () => {
+    const tooLong = "RRULE takes too long to evaluate: no run was found within 100,000 periods of its frequency";
+    // Nothing satisfies these, so rrule walked them to the year 9999.
+    expect(() => normalizeSchedule({ ...at, rrule: "FREQ=DAILY;BYMONTH=2;BYMONTHDAY=30" }, now)).toThrow(tooLong);
+    expect(() => normalizeSchedule({ ...at, rrule: "FREQ=MINUTELY;BYSETPOS=2" }, now)).toThrow(tooLong);
+    // A COUNT is walked from the start on every search, so it must end within the budget.
+    expect(() => normalizeSchedule({ ...at, rrule: "FREQ=MINUTELY;COUNT=100001" }, now)).toThrow(tooLong);
+    expect(normalizeSchedule({ ...at, rrule: "FREQ=MINUTELY;COUNT=50000" }, now)).toEqual({ ...at, rrule: "FREQ=MINUTELY;COUNT=50000" });
+  });
+
+  it("throws for a stored rule instead of searching it", () => {
+    const stored = { ...at, rrule: "FREQ=DAILY;BYMONTH=2;BYMONTHDAY=30" };
+    expect(() => nextOccurrence(stored, now)).toThrow(RangeError);
+    expect(() => advanceSchedule(stored, now)).toThrow("RRULE takes too long to evaluate");
+    expect(() => latestOccurrence(stored, now)).toThrow("RRULE takes too long to evaluate");
+  });
+
+  it("finds the runs of a task that started years ago", () => {
+    const old = normalizeSchedule({ kind: "recurring", dtStartLocal: "2016-04-01T08:00", timeZone: "America/New_York", rrule: "FREQ=MINUTELY;INTERVAL=15" }, now);
+    expect(nextOccurrence(old, new Date("2026-11-30T12:00:00Z"))?.toISOString()).toBe("2026-11-30T12:15:00.000Z");
+    expect(latestOccurrence(old as Extract<typeof old, { kind: "recurring" }>, new Date("2026-11-30T12:07:00Z"))?.toISOString()).toBe("2026-11-30T12:00:00.000Z");
+  });
+});
+
 describe("presetFromSchedule", () => {
   const at = { dtStartLocal: "2026-04-06T09:00", timeZone: "Europe/London" };
   const presets: SchedulePreset[] = [

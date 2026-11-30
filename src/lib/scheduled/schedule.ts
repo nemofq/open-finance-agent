@@ -1,22 +1,14 @@
-import * as rruleModule from "rrule";
-import type { RRule as RRuleType } from "rrule";
 import { instantAt, isKnownZone, wallClock } from "@/lib/time/zone";
+import { assertCountEnds, RRule, ruleDateAfter, ruleDateAtOrBefore, StepBudget } from "./rule-search";
 import type { ScheduledSchedule } from "./types";
 
-function resolveRRule(): typeof RRuleType {
-  if (typeof rruleModule.RRule === "function") return rruleModule.RRule;
-  const commonJs = Reflect.get(rruleModule, "default") as Partial<typeof import("rrule")> | undefined;
-  if (typeof commonJs?.RRule === "function") return commonJs.RRule;
-  throw new Error("rrule did not expose RRule through either its ESM or CommonJS entry point");
-}
-
-const RRule = resolveRRule();
+type RecurringSchedule = Extract<ScheduledSchedule, { kind: "recurring" }>;
 
 const LOCAL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
 const ALLOWED_FREQUENCIES = new Set(["MINUTELY", "HOURLY", "DAILY", "WEEKLY", "MONTHLY", "YEARLY"]);
 /**
  * The RFC 5545 rule parts a task may use. rrule reads a `DTSTART` or `TZID` inside the rule as the
- * rule's start, which would replace the start `ruleFor` sets, so anything else is refused.
+ * rule's start, which would replace the start the search sets, so anything else is refused.
  */
 const ALLOWED_KEYS = new Set(["FREQ", "INTERVAL", "COUNT", "UNTIL", "BYMINUTE", "BYHOUR", "BYDAY", "BYMONTHDAY", "BYYEARDAY", "BYWEEKNO", "BYMONTH", "BYSETPOS", "WKST"]);
 
@@ -40,10 +32,6 @@ function floatingDate(local: string): Date {
   return new Date(`${date}T${time}:00.000Z`);
 }
 
-function basicDate(date: Date): string {
-  return `${date.getUTCFullYear().toString().padStart(4, "0")}${(date.getUTCMonth() + 1).toString().padStart(2, "0")}${date.getUTCDate().toString().padStart(2, "0")}T${date.getUTCHours().toString().padStart(2, "0")}${date.getUTCMinutes().toString().padStart(2, "0")}00Z`;
-}
-
 function normalizedRrule(value: string): string {
   const text = value.trim().replace(/^RRULE:/i, "");
   if (!text || text.includes("\n") || text.includes("\r")) throw new RangeError("RRULE must contain one rule only");
@@ -59,11 +47,6 @@ function normalizedRrule(value: string): string {
   const rule = RRule.fromString(`RRULE:${canonical}`);
   if (typeof rule.options.freq !== "number") throw new RangeError("Invalid RRULE");
   return canonical;
-}
-
-function ruleFor(schedule: Extract<ScheduledSchedule, { kind: "recurring" }>): RRuleType {
-  const local = floatingDate(schedule.dtStartLocal);
-  return RRule.fromString(`DTSTART:${basicDate(local)}\nRRULE:${schedule.rrule}`);
 }
 
 function floatingFromInstant(instant: Date, timeZone: string): Date {
@@ -88,25 +71,38 @@ export function normalizeSchedule(schedule: ScheduledSchedule, now = new Date())
   const timeZone = validZone(schedule.timeZone);
   localParts(schedule.dtStartLocal);
   const rrule = normalizedRrule(schedule.rrule);
-  return { kind: "recurring", dtStartLocal: schedule.dtStartLocal, timeZone, rrule };
+  const normalized: RecurringSchedule = { kind: "recurring", dtStartLocal: schedule.dtStartLocal, timeZone, rrule };
+  // A rule that parses can still have no run rrule can reach in bounded work. Find the first one
+  // now, so a rule that cannot be scheduled is refused here and never saved.
+  assertCountEnds(floatingDate(normalized.dtStartLocal), rrule);
+  nextOccurrence(normalized, new Date(now.getTime() - 1));
+  return normalized;
 }
 
-/** Return the next real instant strictly after `now`, preserving the local wall-clock time. */
+/**
+ * Return the next real instant strictly after `now`, preserving the local wall-clock time. Throws a
+ * `RangeError` when the rule's stepping never lands or no run is found within the step budget.
+ */
 export function nextOccurrence(schedule: ScheduledSchedule, now = new Date()): Date | null {
   if (schedule.kind === "once") {
     const value = new Date(schedule.runAt);
     return value.getTime() > now.getTime() ? value : null;
   }
-  const rule = ruleFor(schedule);
-  const candidate = rule.after(floatingFromInstant(now, schedule.timeZone), false);
-  if (!candidate) return null;
-  const instant = candidateToInstant(candidate, schedule.timeZone);
-  return instant.getTime() > now.getTime() ? instant : nextOccurrence(schedule, new Date(instant.getTime() + 1));
+  const start = floatingDate(schedule.dtStartLocal);
+  // One budget for the whole search, however many local times fall in a clock change.
+  const budget = new StepBudget();
+  for (let after = now; ; ) {
+    const candidate = ruleDateAfter(start, schedule.rrule, floatingFromInstant(after, schedule.timeZone), budget);
+    if (!candidate) return null;
+    const instant = candidateToInstant(candidate, schedule.timeZone);
+    if (instant.getTime() > after.getTime()) return instant;
+    after = new Date(instant.getTime() + 1);
+  }
 }
 
-/** Return the latest occurrence at or before `now`; used for one restart catch-up. */
-export function latestOccurrence(schedule: Extract<ScheduledSchedule, { kind: "recurring" }>, now = new Date()): Date | null {
-  const candidate = ruleFor(schedule).before(floatingFromInstant(now, schedule.timeZone), true);
+/** Return the latest occurrence at or before `now`; used for one restart catch-up. Throws as `nextOccurrence` does. */
+export function latestOccurrence(schedule: RecurringSchedule, now = new Date()): Date | null {
+  const candidate = ruleDateAtOrBefore(floatingDate(schedule.dtStartLocal), schedule.rrule, floatingFromInstant(now, schedule.timeZone));
   if (!candidate) return null;
   const instant = candidateToInstant(candidate, schedule.timeZone);
   return instant.getTime() <= now.getTime() ? instant : null;
