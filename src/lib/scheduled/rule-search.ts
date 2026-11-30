@@ -7,13 +7,23 @@
  *
  * - **Stepping that never lands.** Under `FREQ=HOURLY` or `MINUTELY`, rrule adds `INTERVAL` until
  *   the hour is in `BYHOUR` and the minute in `BYMINUTE`. `FREQ=HOURLY;INTERVAL=2;BYHOUR=9` from
- *   08:00 only ever sees even hours, so that loop never ends. `assertLands` replays the stepping
- *   over the 1,440 minutes of a day and refuses such a rule.
+ *   08:00 only ever sees even hours, so that loop never ends. `assertLands` works out the times of
+ *   day the stepping can reach and refuses such a rule.
  * - **No date for a long way.** A rule nothing satisfies (`FREQ=MINUTELY;BYSETPOS=2`, the 30th of
  *   February) is walked to the year 9999. `StepBudget` stops the walk after `MAX_PERIODS`.
  * - **A start long ago.** The walk to today begins at the start, so an every-minute rule cost
  *   about a second more for each year it had been running. `anchorFor` begins the walk a whole
  *   number of intervals later instead, where that cannot change the answer.
+ *
+ * And one kind it answers wrongly. Under `FREQ=MINUTELY` with `BYHOUR`, rrule 2.8.1 leaves an hour
+ * that is not allowed by adding whole hours, as many at a time as the last step carried, and keeps
+ * the minute it had. After a day that `BYDAY`, `BYMONTHDAY`, `BYMONTH`, `BYYEARDAY` or `BYWEEKNO`
+ * dropped, that is 15 or so hours at a time, which steps over allowed hours on days that pass:
+ * `FREQ=MINUTELY;BYHOUR=9;BYDAY=MO` ran every third Monday. With an `INTERVAL` that neither divides
+ * 60 nor is a multiple of it, the kept minute is off the rule's own grid: `INTERVAL=45;BYHOUR=9`
+ * ran at 09:30 on a day whose runs were 09:00 and 09:45. So rrule is never given `BYHOUR` under
+ * `FREQ=MINUTELY`: `hourFilter` takes it out of the rule, and the search keeps the dates in an
+ * allowed hour itself. Without `BYHOUR`, rrule's minute stepping is plain addition.
  *
  * Dates here are "floating": a local wall-clock time written as if it were UTC, which is how
  * `schedule.ts` hands rrule a time with no zone.
@@ -71,23 +81,21 @@ function landHour(hour: number, step: number, filtered: boolean, byhour: number[
   return null;
 }
 
-/** The same for rrule's `DateTime.addMinutes`, on a minute of the day. 1,440 turns decide it. */
-function landMinute(minuteOfDay: number, step: number, filtered: boolean, byhour: number[], byminute: number[]): number | null {
-  let hour = Math.floor(minuteOfDay / 60);
-  let minute = minuteOfDay % 60;
-  if (filtered) minute += Math.floor((1439 - minuteOfDay) / step) * step;
-  for (let turn = 0; turn < 1440; turn++) {
-    minute += step;
-    const hours = Math.floor(minute / 60);
-    if (hours > 0) {
-      minute %= 60;
-      const landed = landHour(hour, hours, false, byhour);
-      if (landed === null) return null;
-      hour = landed;
-    }
-    if ((byhour.length === 0 || byhour.includes(hour)) && (byminute.length === 0 || byminute.includes(minute))) return hour * 60 + minute;
+const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
+
+/**
+ * Refuse a minutely rule none of whose minutes `BYHOUR` and `BYMINUTE` allow. Adding `INTERVAL`
+ * minutes over and over reaches the times of day that differ from the start's by a multiple of
+ * gcd(INTERVAL, 1440), and no others: `INTERVAL=120` from 08:00 only ever sees even hours. rrule
+ * adds `INTERVAL` until `BYMINUTE` allows the minute, so without this its loop would never end.
+ */
+function assertReaches(start: Date, interval: number, byhour: number[], byminute: number[]): void {
+  if (byhour.length === 0 && byminute.length === 0) return;
+  const stride = gcd(interval, 1440);
+  for (let at = (start.getUTCHours() * 60 + start.getUTCMinutes()) % stride; at < 1440; at += stride) {
+    if ((byhour.length === 0 || byhour.includes(Math.floor(at / 60))) && (byminute.length === 0 || byminute.includes(at % 60))) return;
   }
-  return null;
+  throw new RangeError(`RRULE never runs: from its start time, stepping by INTERVAL=${interval} never reaches a time its BYHOUR or BYMINUTE allows`);
 }
 
 const present = (values: unknown[] | null | undefined): boolean => Array.isArray(values) && values.length > 0;
@@ -101,25 +109,21 @@ function dropsDays(options: RuleOptions): boolean {
 }
 
 /**
- * Refuse an hourly or minutely rule whose stepping can reach a time of day it never leaves. Follows
- * every time of day the stepping can reach from the start: at most 1,440 of them.
+ * Refuse an hourly or minutely rule whose stepping never lands. An hourly rule is followed through
+ * every hour its stepping can reach from the start: at most 24 of them.
  */
 function assertLands(options: RuleOptions): void {
-  const hourly = options.freq === RRule.HOURLY;
-  if (!hourly && options.freq !== RRule.MINUTELY) return;
+  if (options.freq === RRule.MINUTELY) return assertReaches(options.dtstart, options.interval, options.byhour ?? [], options.byminute ?? []);
   const byhour = options.byhour ?? [];
-  const byminute = hourly ? [] : (options.byminute ?? []);
-  if (byhour.length === 0 && byminute.length === 0) return;
+  if (options.freq !== RRule.HOURLY || byhour.length === 0) return;
   const jumps = dropsDays(options) ? [false, true] : [false];
-  const start = options.dtstart.getUTCHours() * 60 + options.dtstart.getUTCMinutes();
+  const start = options.dtstart.getUTCHours();
   const seen = new Set([start]);
   const queue = [start];
   for (let at = queue.pop(); at !== undefined; at = queue.pop()) {
     for (const filtered of jumps) {
-      const hour = Math.floor(at / 60);
-      const landedHour = hourly ? landHour(hour, options.interval, filtered, byhour) : null;
-      const next = hourly ? (landedHour === null ? null : landedHour * 60 + (at % 60)) : landMinute(at, options.interval, filtered, byhour, byminute);
-      if (next === null) throw new RangeError(`RRULE never runs: from its start time, stepping by INTERVAL=${options.interval} never reaches a time its ${hourly ? "BYHOUR" : "BYHOUR or BYMINUTE"} allows`);
+      const next = landHour(at, options.interval, filtered, byhour);
+      if (next === null) throw new RangeError(`RRULE never runs: from its start time, stepping by INTERVAL=${options.interval} never reaches a time its BYHOUR allows`);
       if (!seen.has(next)) {
         seen.add(next);
         queue.push(next);
@@ -165,16 +169,11 @@ const PERIOD_MS: Partial<Record<number, number>> = {
  *
  * - `COUNT` counts from the start.
  * - Months and years are not a fixed length, and a rule that old is still a short walk.
- * - Under `FREQ=MINUTELY` with `BYHOUR`, rrule skips whole hours to reach an allowed one. That
- *   keeps the minutes in step only when `INTERVAL` divides 60 or is a multiple of it, and after a
- *   day it dropped the skip is many hours long, so where it lands depends on where it began.
  */
 function movableStep(options: RuleOptions): number | null {
   const period = PERIOD_MS[options.freq];
   if (period === undefined || (options.count !== null && options.count !== undefined)) return null;
-  const { interval } = options;
-  if (options.freq === RRule.MINUTELY && present(options.byhour) && (dropsDays(options) || (60 % interval !== 0 && interval % 60 !== 0))) return null;
-  return period * interval;
+  return period * options.interval;
 }
 
 /** The start, or the point `back` whole steps before the last one at or before `target`. */
@@ -184,16 +183,16 @@ function anchorFor(start: Date, step: number | null, target: Date, back: number)
   return steps > 0 ? new Date(start.getTime() + steps * step) : start;
 }
 
-/** The first date of the rule strictly after `after`, or `null` when the rule has ended. */
-export function ruleDateAfter(start: Date, rrule: string, after: Date, budget = new StepBudget()): Date | null {
+/** The first date strictly after `after` of a rule rrule answers correctly. */
+function walkAfter(start: Date, rrule: string, after: Date, budget: StepBudget): Date | null {
   const step = movableStep(ruleFrom(start, rrule).options);
   // Two steps back: the first week a weekly rule walks is cut short at its start, and BYSETPOS
   // counts within the week, so the dates of that first week must all fall before `after`.
   return metered(ruleFrom(anchorFor(start, step, after, 2), rrule), budget).after(after, false);
 }
 
-/** The last date of the rule at or before `at`, or `null` when it has none yet. */
-export function ruleDateAtOrBefore(start: Date, rrule: string, at: Date, budget = new StepBudget()): Date | null {
+/** The last date at or before `at` of a rule rrule answers correctly. */
+function walkAtOrBefore(start: Date, rrule: string, at: Date, budget: StepBudget): Date | null {
   const step = movableStep(ruleFrom(start, rrule).options);
   for (let back = 8; ; back *= 8) {
     const anchor = anchorFor(start, step, at, back);
@@ -204,6 +203,82 @@ export function ruleDateAtOrBefore(start: Date, rrule: string, at: Date, budget 
   }
 }
 
+/** A minutely rule's `BYHOUR`, kept out of rrule: the rest of the rule, its hours and its `COUNT`. */
+interface HourFilter {
+  /** The rule without `BYHOUR` and `COUNT`. rrule would count the dates in hours the rule drops. */
+  rrule: string;
+  /** In ascending order. */
+  byhour: number[];
+  count: number | null;
+}
+
+/** The `BYHOUR` of a `FREQ=MINUTELY` rule, or `null` for a rule rrule is given whole. */
+function hourFilter(start: Date, rrule: string): HourFilter | null {
+  const options = RRule.fromString(`DTSTART:${basicDate(start)}\nRRULE:${rrule}`).options;
+  const byhour = options.byhour ?? [];
+  if (options.freq !== RRule.MINUTELY || byhour.length === 0) return null;
+  assertReaches(start, options.interval, byhour, options.byminute ?? []);
+  const rest = rrule.split(";").filter((part) => !/^\s*(BYHOUR|COUNT)\s*=/i.test(part));
+  return { rrule: rest.join(";"), byhour: byhour.toSorted((a, b) => a - b), count: options.count ?? null };
+}
+
+/** The first date after `after` in an allowed hour. Each turn moves to a later allowed hour. */
+function afterInHours(start: Date, filter: HourFilter, after: Date, budget: StepBudget): Date | null {
+  for (let cursor = after; ; ) {
+    budget.spend();
+    const date = walkAfter(start, filter.rrule, cursor, budget);
+    if (!date || filter.byhour.includes(date.getUTCHours())) return date;
+    // Not this hour: ask again from the start of the next allowed one, today or tomorrow.
+    const later = filter.byhour.find((hour) => hour > date.getUTCHours());
+    cursor = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() + (later === undefined ? 1 : 0), later ?? filter.byhour[0]) - 1);
+  }
+}
+
+/** The last date at or before `at` in an allowed hour. Each turn moves to an earlier allowed hour. */
+function atOrBeforeInHours(start: Date, filter: HourFilter, at: Date, budget: StepBudget): Date | null {
+  for (let cursor = at; ; ) {
+    budget.spend();
+    const date = walkAtOrBefore(start, filter.rrule, cursor, budget);
+    if (!date || filter.byhour.includes(date.getUTCHours())) return date;
+    const earlier = filter.byhour.findLast((hour) => hour < date.getUTCHours());
+    cursor = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() - (earlier === undefined ? 1 : 0), earlier ?? filter.byhour.at(-1), 59));
+  }
+}
+
+/**
+ * The date `COUNT` ends an hour-filtered rule on, or `null` when it has no `COUNT` or ends some
+ * other way first. Counted from the start on every search, one search of rrule for each date, so
+ * the budget allows a `COUNT` of 20,000 or so.
+ */
+function countedEnd(start: Date, filter: HourFilter, budget: StepBudget): Date | null {
+  if (filter.count === null) return null;
+  // COUNT=0 has no dates: an end before the start says so.
+  let last = new Date(start.getTime() - 1);
+  for (let counted = 0; counted < filter.count; counted++) {
+    const next = afterInHours(start, filter, last, budget);
+    if (!next) return null;
+    last = next;
+  }
+  return last;
+}
+
+/** The first date of the rule strictly after `after`, or `null` when the rule has ended. */
+export function ruleDateAfter(start: Date, rrule: string, after: Date, budget = new StepBudget()): Date | null {
+  const filter = hourFilter(start, rrule);
+  if (!filter) return walkAfter(start, rrule, after, budget);
+  const end = countedEnd(start, filter, budget);
+  const found = afterInHours(start, filter, after, budget);
+  return found && end && found.getTime() > end.getTime() ? null : found;
+}
+
+/** The last date of the rule at or before `at`, or `null` when it has none yet. */
+export function ruleDateAtOrBefore(start: Date, rrule: string, at: Date, budget = new StepBudget()): Date | null {
+  const filter = hourFilter(start, rrule);
+  if (!filter) return walkAtOrBefore(start, rrule, at, budget);
+  const end = countedEnd(start, filter, budget);
+  return atOrBeforeInHours(start, filter, end && end.getTime() < at.getTime() ? end : at, budget);
+}
+
 const LAST_DATE = new Date(Date.UTC(9999, 11, 31, 23, 59));
 
 /**
@@ -211,6 +286,11 @@ const LAST_DATE = new Date(Date.UTC(9999, 11, 31, 23, 59));
  * such a rule walks from its start, so one that ends within the budget stays within it for good.
  */
 export function assertCountEnds(start: Date, rrule: string): void {
+  const filter = hourFilter(start, rrule);
+  if (filter) {
+    countedEnd(start, filter, new StepBudget());
+    return;
+  }
   const rule = ruleFrom(start, rrule);
   if (rule.options.count === null || rule.options.count === undefined) return;
   metered(rule, new StepBudget()).after(LAST_DATE, false);

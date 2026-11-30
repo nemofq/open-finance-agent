@@ -58,6 +58,27 @@ describe("scheduled recurrence", () => {
     expect(advanceSchedule(counted, new Date("2026-04-01T10:00:00Z"))).toBe("2026-04-02T09:00:00.000Z");
     expect(advanceSchedule(counted, new Date("2026-04-02T10:00:00Z"))).toBeNull();
   });
+
+  it("runs an every-N-minutes rule in each of its hours on each of its days", () => {
+    // Every half hour from 09:00 to 10:30 on weekdays, New York time. rrule alone went from
+    // Friday's last run to Thursday's 09:00, past Monday, Tuesday and Wednesday.
+    const schedule = normalizeSchedule(
+      { kind: "recurring", dtStartLocal: "2026-11-30T09:00", timeZone: "America/New_York", rrule: "FREQ=MINUTELY;INTERVAL=30;BYHOUR=9,10;BYDAY=MO,TU,WE,TH,FR" },
+      new Date("2026-11-30T00:00:00Z"),
+    );
+    const runs: string[] = [];
+    for (let at = new Date("2026-12-04T15:00:00Z"); runs.length < 6; ) {
+      const next = nextOccurrence(schedule, at);
+      if (!next) break;
+      runs.push(next.toISOString());
+      at = next;
+    }
+    expect(runs).toEqual([
+      "2026-12-04T15:30:00.000Z", "2026-12-07T14:00:00.000Z", "2026-12-07T14:30:00.000Z",
+      "2026-12-07T15:00:00.000Z", "2026-12-07T15:30:00.000Z", "2026-12-08T14:00:00.000Z",
+    ]);
+    expect(latestOccurrence(schedule as Extract<typeof schedule, { kind: "recurring" }>, new Date("2026-12-07T13:00:00Z"))?.toISOString()).toBe("2026-12-04T15:30:00.000Z");
+  });
 });
 
 describe("a rule rrule cannot search in bounded work", () => {
