@@ -83,6 +83,19 @@ describe("module settings", () => {
     expect(moduleConfig(config, mcpModule)).toEqual({ enabled: true, servers: [server] });
   });
 
+  it("excludes a manually configured Robinhood bridge while the native connection is enabled", () => {
+    const config = defaultConfig();
+    const robinhood = {
+      id: "legacy", name: "Legacy", enabled: true, transport: "stdio" as const,
+      command: "mcp-remote", args: ["https://agent.robinhood.com/mcp/trading"],
+    };
+    const unrelated = { id: "wiki", name: "Wiki", enabled: true, transport: "http" as const, url: "https://wiki.test/mcp" };
+    config.mcp.servers = [robinhood, unrelated];
+    expect(moduleConfig(config, mcpModule).servers).toEqual([robinhood, unrelated]);
+    config.modules.robinhood = { enabled: true };
+    expect(moduleConfig(config, mcpModule).servers).toEqual([unrelated]);
+  });
+
   it("agree between the agent and the settings page for every built-in module on a fresh install", () => {
     const config = defaultConfig();
     const agent = new Set(enabledModules(config).map((module) => module.id));

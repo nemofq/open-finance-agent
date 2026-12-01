@@ -1,14 +1,20 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { offlineContext } from "@/lib/tools/testing";
+import { parseAccounts } from "./accounts";
+import { individual, registration, sampleAccounts } from "./accounts.fixture";
 import { robinhoodReadTools } from "./meta";
 import { robinhoodModule, robinhoodPreset, robinhoodToolOptions } from "./module";
 
 const listTools = vi.fn();
+const callTool = vi.fn();
+const saved = { robinhood: undefined as Record<string, unknown> | undefined };
+vi.mock("@/lib/config/store", () => ({ readConfig: () => ({ modules: saved }) }));
 const signedIn = { current: true };
-vi.mock("@/lib/mcp/client", () => ({ connect: async () => ({ listTools, callTool: vi.fn() }) }));
+vi.mock("@/lib/mcp/client", () => ({ connect: async () => ({ listTools, callTool }) }));
 vi.mock("@/lib/mcp/oauth", async (original) => ({
   ...(await original<typeof import("@/lib/mcp/oauth")>()),
   isSignedIn: () => signedIn.current,
+  readSignIn: () => signedIn.current ? { tokens: {}, client: { client_id: registration } } : undefined,
 }));
 
 const readOnly = { annotations: { readOnlyHint: true } };
@@ -18,7 +24,7 @@ const tool = (name: string, extra: Record<string, unknown> = {}) => ({ name, des
 const served = [
   tool("get_equity_quotes", readOnly),
   tool("get_portfolio", readOnly),
-  tool("get_equity_positions"),
+  tool("get_equity_positions", { inputSchema: { type: "object", properties: { account_number: { type: "string" } } } }),
   tool("place_equity_order", { annotations: { readOnlyHint: false } }),
   // An act tool the server does not annotate: kept out by name, not by its hints.
   tool("cancel_equity_order"),
@@ -28,6 +34,8 @@ const served = [
 
 beforeEach(() => {
   signedIn.current = true;
+  saved.robinhood = undefined;
+  callTool.mockReset();
   listTools.mockResolvedValue({ tools: served });
 });
 
@@ -67,7 +75,7 @@ describe("Robinhood connection", () => {
 
   it("never offers a tool that acts on the account, even if config allowlists it", async () => {
     const cfg = { allowTools: ["get_equity_quotes", "get_portfolio", "place_equity_order", "cancel_equity_order", "review_equity_order", "get_bank_accounts"] };
-    expect(await labels(cfg)).toEqual(["get_equity_quotes", "get_portfolio"]);
+    expect(await labels(cfg)).toEqual(["get_equity_quotes"]);
     expect(robinhoodPreset(cfg).allowTools).toEqual(["get_equity_quotes", "get_portfolio"]);
   });
 
@@ -75,6 +83,25 @@ describe("Robinhood connection", () => {
     expect(await labels({})).toEqual(["get_equity_quotes"]);
     const defaults = robinhoodModule.defaultConfig.allowTools as string[];
     expect(defaults.filter((name) => robinhoodReadTools[name]?.account)).toEqual([]);
+  });
+
+  it("builds a scoped tool and adds the full account number only at the broker call", async () => {
+    const catalog = parseAccounts(sampleAccounts, registration);
+    const account = catalog.find(({ number }) => number === individual);
+    if (!account) throw new Error("Missing fixture account");
+    const config = { enabled: true, allowTools: ["get_equity_positions"], selectedAccounts: [account.value] };
+    saved.robinhood = config;
+    const response = (data: unknown) => ({ content: [{ type: "text", text: JSON.stringify({ data }) }] });
+    callTool.mockResolvedValueOnce(response(sampleAccounts)).mockResolvedValueOnce(response(sampleAccounts))
+      .mockResolvedValueOnce(response({ positions: [{ symbol: "TEST", quantity: "4" }] }));
+    const [positions] = await robinhoodModule.createTools(config, offlineContext());
+    expect(positions.description).toContain("ending in 2345");
+    expect(positions.description).not.toContain(individual);
+    const result = await positions.execute("call", { account_number: "2345" });
+    expect(result.content).toEqual([{ type: "text", text: JSON.stringify({
+      data: { account_number: "2345", positions: [{ symbol: "TEST", quantity: "4" }] },
+    }) }]);
+    expect(callTool.mock.calls[2][0]).toEqual({ name: "get_equity_positions", arguments: { account_number: individual } });
   });
 
   it("offers nothing before sign-in, on a historical turn, or with an emptied selection", async () => {
@@ -85,10 +112,9 @@ describe("Robinhood connection", () => {
     expect(listTools).not.toHaveBeenCalled();
   });
 
-  it("files results as tier 2 data, account reads included", async () => {
-    const [quotes, portfolio] = await robinhoodModule.createTools({ allowTools: ["get_equity_quotes", "get_portfolio"] }, offlineContext());
+  it("files market results as tier 2 data", async () => {
+    const [quotes] = await robinhoodModule.createTools({ allowTools: ["get_equity_quotes", "get_portfolio"] }, offlineContext());
     expect(quotes.meta).toMatchObject({ class: "data", effect: "read", supportsAsOf: false, source: { id: "robinhood", tier: 2, coverage: ["prices"] } });
-    expect(portfolio.meta.source?.coverage).toEqual([]);
     expect(robinhoodReadTools.get_portfolio?.account).toBe(true);
   });
 });
@@ -101,6 +127,6 @@ describe("Robinhood validate", () => {
 
   it("says how many chosen tools Robinhood lists", async () => {
     const result = await robinhoodModule.validate?.({ allowTools: ["get_equity_quotes", "get_financials"] });
-    expect(result).toEqual({ ok: true, message: "Connected. 1 of the 2 tools you chose are offered. Robinhood does not list: get_financials." });
+    expect(result).toEqual({ ok: true, message: "Connected. 1 of the 2 tools you chose are listed by Robinhood. Robinhood does not list: get_financials." });
   });
 });

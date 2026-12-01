@@ -137,12 +137,16 @@ the one still missing.
   the first time, Robinhood has you open the account it uses for agents. The connection only
   reads: the tools that place, cancel or change orders, exercise options, edit watchlists or
   alerts, or read bank and card accounts are never offered, whatever the Tools list says. Tools
-  marked *your account* are off until you tick them: Robinhood lets a signed-in agent read every
-  account you hold, and these return their positions, orders and results, kept in the chat's
-  evidence on this machine. Nothing is cached, and none of it is offered on a historical (as-of) turn.
-  If you connected Robinhood before it was built in, through the `mcp-remote` bridge, delete that
-  `robinhood` server under MCP servers once you have signed in here; until then the built-in
-  connection's tools are the ones offered. With the app stopped, the bridge's `mcp-runtime/` and
+  marked *your account* require you to choose both tools and accounts on the card, then save.
+  The picker shows the account type and last four digits. Brokerage and crypto are separate
+  choices. Robinhood’s authorization still covers all accounts. The app limits new reads to the
+  selected accounts, and some tools require all accounts. A portfolio total requires its associated crypto account
+  to be selected too. Account numbers in new results are shortened to the
+  last four digits. Results are kept in the chat's evidence on this machine. Nothing is cached,
+  and none of it is offered on a historical (as-of) turn. Changing the selection applies to new
+  calls. Earlier chats keep their existing evidence.
+  If you connected Robinhood through the `mcp-remote` bridge, enabling the built-in card keeps
+  its direct Robinhood tools out of chat so they cannot bypass the account selection. With the app stopped, the bridge's `mcp-runtime/` and
   `mcp-auth/` folders in the data folder can be deleted too.
 - **Any MCP server**, added here as a data connection or under General tools as a general tool;
   see [extending.md](extending.md#mcp-server) for the difference. A remote server that asks for

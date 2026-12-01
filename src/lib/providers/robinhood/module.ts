@@ -1,21 +1,23 @@
 import type { McpServerConfig } from "@/lib/config/schema";
+import { readConfig } from "@/lib/config/store";
 import { connect } from "@/lib/mcp/client";
 import { isSignedIn, SignInRequiredError } from "@/lib/mcp/oauth";
 import { mcpServerTools } from "@/lib/mcp/tools";
 import { settingList } from "@/lib/tools/config";
 import type { FinanceTool, Module } from "@/lib/tools/contracts";
-import { errorMessage } from "@/lib/utils";
+import { errorMessage, isRecord } from "@/lib/utils";
+import { loadRobinhoodAccounts, ROBINHOOD_ACCOUNTS_SETTING } from "./accounts";
+import { accountToolAvailable, accountToolDescription, runAccountTool } from "./account-tools";
 import {
   isRobinhoodReadTool,
   ROBINHOOD_SOURCE_ID,
+  ROBINHOOD_MCP_URL,
   ROBINHOOD_SOURCE_NAME,
   ROBINHOOD_TIER,
   robinhoodMeta,
   robinhoodReadTools,
   robinhoodServerCoverage,
 } from "./meta";
-
-const MCP_URL = "https://agent.robinhood.com/mcp/trading";
 
 /**
  * Market data only. Robinhood lets a signed-in agent read every account the person has, so no tool
@@ -57,7 +59,7 @@ export function robinhoodPreset(cfg: Cfg): McpServerConfig {
     tier: ROBINHOOD_TIER,
     coverage: robinhoodServerCoverage(allowTools),
     transport: "http",
-    url: MCP_URL,
+    url: ROBINHOOD_MCP_URL,
     allowTools,
     cacheTtlSeconds: 0,
   };
@@ -79,13 +81,14 @@ export const robinhoodModule: Module = {
         value,
         label: robinhoodReadTools[value]?.account ? `${value} (your account)` : value,
       })),
-      help: "Read tools exposed to the agent. Tools marked your account are off until you tick them: Robinhood gives a signed-in agent every account you hold, and these return their positions, orders and results, kept in the chat's evidence on this machine.",
+      help: "Tools marked your account require both a tool and an account selection. Some require all accounts. Results become evidence in this chat.",
     },
   ],
 
   defaultConfig: {
     enabled: false,
     allowTools: [...defaultRobinhoodTools],
+    [ROBINHOOD_ACCOUNTS_SETTING]: [],
   },
 
   signInServer: robinhoodPreset,
@@ -99,7 +102,7 @@ export const robinhoodModule: Module = {
       const allowed = server.allowTools ?? [];
       const offered = allowed.filter((name) => listed.has(name));
       const missing = allowed.filter((name) => !listed.has(name));
-      const summary = `Connected. ${offered.length} of the ${allowed.length} tools you chose are offered.`;
+      const summary = `Connected. ${offered.length} of the ${allowed.length} tools you chose are listed by Robinhood.`;
       return { ok: true, message: missing.length ? `${summary} Robinhood does not list: ${missing.join(", ")}.` : summary };
     } catch (error) {
       if (error instanceof SignInRequiredError) return { ok: false, message: "Robinhood asked you to sign in again. Choose Sign in." };
@@ -114,10 +117,32 @@ export const robinhoodModule: Module = {
     const allowed = new Set(server.allowTools);
     // An emptied selection offers nothing; to the shared connector it would mean every tool.
     if (allowed.size === 0 || !isSignedIn(server)) return [];
+    const choices = new Set(settingList(cfg, ROBINHOOD_ACCOUNTS_SETTING));
+    const hasAccountTools = choices.size > 0 && [...allowed].some((name) => robinhoodReadTools[name]?.account);
+    const accounts = hasAccountTools ? await loadRobinhoodAccounts(server) : [];
+    const currentChoices = () => {
+      const current = readConfig().modules[ROBINHOOD_SOURCE_ID];
+      if (current?.enabled !== true || !isSignedIn(server)) return new Set<string>();
+      return new Set(settingList(current, ROBINHOOD_ACCOUNTS_SETTING).filter((choice) => choices.has(choice)));
+    };
+
     return mcpServerTools(server, {
-      // Only read tools reach `allowTools`, so this is the gate: nothing else is ever offered.
-      include: (name) => allowed.has(name),
+      include: (name, schema) => allowed.has(name) && (!robinhoodReadTools[name]?.account ||
+        accountToolAvailable(name, new Set(Object.keys(schema.properties ?? {})), accounts, choices)),
       meta: robinhoodMeta,
+      execute: (name, accepts) => {
+        if (!robinhoodReadTools[name]?.account) return undefined;
+        return async (_id, raw, signal) => {
+          const current = readConfig().modules[ROBINHOOD_SOURCE_ID];
+          if (!current || !allowedTools(current).includes(name)) throw new Error("This Robinhood tool was disabled in Settings.");
+          const args = isRecord(raw) ? raw : {};
+          const text = await runAccountTool(server, name, accepts, args, currentChoices, signal);
+          const latest = readConfig().modules[ROBINHOOD_SOURCE_ID];
+          if (!latest || !allowedTools(latest).includes(name)) throw new Error("This Robinhood tool was disabled in Settings.");
+          return { content: [{ type: "text", text }], details: {} };
+        };
+      },
+      describe: (name, description) => accountToolDescription(name, description, accounts, choices),
     });
   },
 };

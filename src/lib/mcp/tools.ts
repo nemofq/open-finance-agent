@@ -21,7 +21,10 @@ type ContentBlock = { type: string; text?: string; [key: string]: unknown };
 
 export interface McpToolOptions {
   /** Further restrict the server allowlist for this module context, using raw MCP names. */
-  include?: (toolName: string) => boolean;
+  include?: (toolName: string, schema: McpInputSchema) => boolean;
+  describe?: (toolName: string, description: string) => string;
+  /** A provider may own the call boundary when raw arguments/results must stay out of snapshots. */
+  execute?: (toolName: string, accepts: ReadonlySet<string>) => FinanceTool["execute"] | undefined;
   /** Metadata for one of the server's tools, by its raw MCP name; defaults to the server's own class/tier/coverage. */
   meta?: (toolName: string) => ToolMeta;
   /**
@@ -104,7 +107,7 @@ export async function mcpServerTools(server: McpServerConfig, options?: McpToolO
   const readsOnly = serverClass(server) === "data";
   const allowed = tools.filter((tool) =>
     !(readsOnly && declaresWrite(tool)) &&
-    (!server.allowTools?.length || server.allowTools.includes(tool.name)) && (options?.include?.(tool.name) ?? true));
+    (!server.allowTools?.length || server.allowTools.includes(tool.name)) && (options?.include?.(tool.name, tool.inputSchema as McpInputSchema) ?? true));
 
   const ttl = server.cacheTtlSeconds ?? 0;
   const limiter = options?.rateLimit ? limiterFor(server.id, options.rateLimit) : undefined;
@@ -128,10 +131,10 @@ export async function mcpServerTools(server: McpServerConfig, options?: McpToolO
     return {
       name: agentToolName(server.id, tool.name),
       label: tool.name,
-      description: tool.description ?? tool.name,
+      description: options?.describe?.(tool.name, tool.description ?? tool.name) ?? tool.description ?? tool.name,
       parameters: toParameters(tool.inputSchema as McpInputSchema),
       meta: options?.meta?.(tool.name) ?? defaultServerMeta(server),
-      execute: async (_toolCallId, params, signal) => {
+      execute: options?.execute?.(tool.name, declared) ?? (async (_toolCallId, params, signal) => {
         const raw = (params ?? {}) as Record<string, unknown>;
         const args = options?.prepareArgs?.(raw, declared) ?? raw;
         // `cached` only stores resolved values, so failures are never cached.
@@ -146,7 +149,7 @@ export async function mcpServerTools(server: McpServerConfig, options?: McpToolO
         // turns whose as-of dates differ.
         const processed = options?.postProcess?.(tool.name, args, body);
         return { content: [{ type: "text", text: processed?.text ?? body }], details: processed?.details ?? {} };
-      },
+      }),
     };
   });
 }

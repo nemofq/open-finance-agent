@@ -116,7 +116,7 @@ describe("mcpServerTools", () => {
     const include = vi.fn((name: string) => name !== "snapshot");
     const tools = await mcpServerTools({ ...server, allowTools: ["snapshot", "history"] }, { include });
     expect(tools.map((entry) => entry.name)).toEqual(["alphavantage__history"]);
-    expect(include.mock.calls.flat()).toEqual(["snapshot", "history"]);
+    expect(include.mock.calls.map(([name]) => name)).toEqual(["snapshot", "history"]);
     expect(callTool).not.toHaveBeenCalled();
   });
 

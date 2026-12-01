@@ -3,6 +3,7 @@ import type { CoverageDomain, SourceTier, ToolMeta } from "@/lib/tools/contracts
 /** Stable source id; the evidence ledger and the policy engine key on it. */
 export const ROBINHOOD_SOURCE_ID = "robinhood";
 export const ROBINHOOD_SOURCE_NAME = "Robinhood";
+export const ROBINHOOD_MCP_URL = "https://agent.robinhood.com/mcp/trading";
 /** A broker's market data and the person's own account, like any licensed vendor. */
 export const ROBINHOOD_TIER: SourceTier = 2;
 
@@ -42,10 +43,10 @@ export const robinhoodReadTools: Readonly<Record<string, { coverage: CoverageDom
   get_sec_filing_facts_catalog: { coverage: ["filings"] },
   get_politician_trades: { coverage: ["ownership"] },
   get_popular_watchlists: { coverage: ["prices"] },
-  get_scans: { coverage: ["prices"] },
+  get_scans: { coverage: ["prices"], account: true },
   get_scanner_filter_specs: { coverage: ["prices"] },
   get_scanner_datapoints: { coverage: ["prices"] },
-  run_scan: { coverage: ["prices"] },
+  run_scan: { coverage: ["prices"], account: true },
   // The person's own account: positions, orders and results. Personal data, read only.
   get_accounts: { coverage: [], account: true },
   get_portfolio: { coverage: [], account: true },
