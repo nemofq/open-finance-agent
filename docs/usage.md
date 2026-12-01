@@ -137,8 +137,9 @@ the one still missing.
   the first time, Robinhood has you open the account it uses for agents. The connection only
   reads: the tools that place, cancel or change orders, exercise options, edit watchlists or
   alerts, or read bank and card accounts are never offered, whatever the Tools list says. Tools
-  marked *your account* return personal data, which is kept in the chat's evidence on this
-  machine. Nothing is cached, and none of it is offered on a historical (as-of) turn.
+  marked *your account* are off until you tick them: Robinhood lets a signed-in agent read every
+  account you hold, and these return their positions, orders and results, kept in the chat's
+  evidence on this machine. Nothing is cached, and none of it is offered on a historical (as-of) turn.
   If you connected Robinhood before it was built in, through the `mcp-remote` bridge, delete that
   `robinhood` server under MCP servers once you have signed in here; until then the built-in
   connection's tools are the ones offered. With the app stopped, the bridge's `mcp-runtime/` and

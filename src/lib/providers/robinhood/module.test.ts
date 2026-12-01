@@ -71,8 +71,10 @@ describe("Robinhood connection", () => {
     expect(robinhoodPreset(cfg).allowTools).toEqual(["get_equity_quotes", "get_portfolio"]);
   });
 
-  it("offers the default read tools the server lists", async () => {
-    expect(await labels({})).toEqual(["get_equity_quotes", "get_portfolio", "get_equity_positions"]);
+  it("offers market data by default and no account tool until one is ticked", async () => {
+    expect(await labels({})).toEqual(["get_equity_quotes"]);
+    const defaults = robinhoodModule.defaultConfig.allowTools as string[];
+    expect(defaults.filter((name) => robinhoodReadTools[name]?.account)).toEqual([]);
   });
 
   it("offers nothing before sign-in, on a historical turn, or with an emptied selection", async () => {

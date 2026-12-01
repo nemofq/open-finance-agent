@@ -17,7 +17,10 @@ import {
 
 const MCP_URL = "https://agent.robinhood.com/mcp/trading";
 
-/** Market data for research, and the account's portfolio and positions it is usually asked about. */
+/**
+ * Market data only. Robinhood lets a signed-in agent read every account the person has, so no tool
+ * that returns account data is on until the person ticks it.
+ */
 const defaultRobinhoodTools = [
   "search",
   "get_equity_quotes",
@@ -28,8 +31,6 @@ const defaultRobinhoodTools = [
   "get_earnings_calendar",
   "get_equity_analyst_ratings",
   "get_index_quotes",
-  "get_portfolio",
-  "get_equity_positions",
 ];
 
 /** Every read tool, offered as allowlist choices in settings; account tools are marked. */
@@ -78,7 +79,7 @@ export const robinhoodModule: Module = {
         value,
         label: robinhoodReadTools[value]?.account ? `${value} (your account)` : value,
       })),
-      help: "Read tools exposed to the agent. Tools marked your account return your positions, orders and results, which are kept in the chat's evidence on this machine.",
+      help: "Read tools exposed to the agent. Tools marked your account are off until you tick them: Robinhood gives a signed-in agent every account you hold, and these return their positions, orders and results, kept in the chat's evidence on this machine.",
     },
   ],
 
