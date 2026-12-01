@@ -131,23 +131,25 @@ the one still missing.
   point-in-time cutoff by filing date, within the history your plan serves: the free plan returns
   a statement's latest fiscal year or four quarters and two years of prices, so a historical
   question further back relies on EDGAR. Same tool allowlist and Cache TTL settings as Alpha Vantage.
-- **Robinhood** (sign in, no key) through Robinhood's official MCP server: your own account's
-  portfolio, positions, orders and results, and its quotes, price history, fundamentals, earnings,
-  options chains and SEC filings. Choose **Sign in** on its card and log in on Robinhood's page;
-  the first time, Robinhood has you open the account it uses for agents. The connection only
-  reads: the tools that place, cancel or change orders, exercise options, edit watchlists or
-  alerts, or read bank and card accounts are never offered, whatever the Tools list says. Tools
-  marked *your account* require you to choose both tools and accounts on the card, then save.
-  The picker shows the account type and last four digits. Brokerage and crypto are separate
-  choices. Robinhood’s authorization still covers all accounts. The app limits new reads to the
-  selected accounts, and some tools require all accounts. A portfolio total requires its associated crypto account
-  to be selected too. Account numbers in new results are shortened to the
-  last four digits. Results are kept in the chat's evidence on this machine. Nothing is cached,
-  and none of it is offered on a historical (as-of) turn. Changing the selection applies to new
-  calls. Earlier chats keep their existing evidence.
-  If you connected Robinhood through the `mcp-remote` bridge, enabling the built-in card keeps
-  its direct Robinhood tools out of chat so they cannot bypass the account selection. With the app stopped, the bridge's `mcp-runtime/` and
-  `mcp-auth/` folders in the data folder can be deleted too.
+- **Robinhood** (sign in, no key) through Robinhood's official MCP server: quotes, price
+  history, fundamentals, earnings, options chains and SEC filings, and, for the accounts you
+  choose, positions, orders and results. Choose **Sign in** on its card and log in on Robinhood's
+  page; the first time, Robinhood has you open the account it uses for agents.
+  - **Read only.** Tools that place, cancel or change orders, exercise options, edit watchlists
+    or alerts, or read bank and card accounts are never offered, whatever the Tools list says.
+  - **Accounts you choose.** Robinhood's sign-in covers every account you hold, so the card lists
+    them by type and last four digits, brokerage and crypto separately, all unticked. A tool
+    marked *your account* reads only the ticked accounts, and only once both it and an account are
+    ticked; tools whose results cannot be split by account need every account ticked, and a
+    portfolio total needs its linked crypto account too. The agent sees account numbers only as
+    their last four digits. A new selection applies to the next call; earlier evidence stays.
+  - **Choices last for one sign-in.** Signing out, or signing in again from another address,
+    clears them, and the card asks you to tick the accounts again.
+  - Results are kept in the chat's evidence on this machine. Nothing is cached, and nothing is
+    offered on a historical (as-of) turn.
+  - **Coming from the `mcp-remote` bridge?** While the card is on, a hand-added Robinhood server
+    offers no tools, so it cannot get round the account choice. Delete it under MCP servers, and,
+    with the app stopped, the bridge's `mcp-runtime/` and `mcp-auth/` folders.
 - **Any MCP server**, added here as a data connection or under General tools as a general tool;
   see [extending.md](extending.md#mcp-server) for the difference. A remote server that asks for
   an OAuth sign-in shows **Sign in** on its card after **Test connection**. A data connection

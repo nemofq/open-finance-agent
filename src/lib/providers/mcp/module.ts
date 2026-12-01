@@ -1,19 +1,19 @@
-import type { McpServerConfig } from "@/lib/config/schema";
+import type { AppConfig, McpServerConfig } from "@/lib/config/schema";
 import type { FinanceTool, Module, ModuleContext } from "@/lib/tools/contracts";
 import { errorMessage } from "@/lib/utils";
 import { mcpServerTools } from "@/lib/mcp/tools";
-import { endpointOf } from "@/lib/mcp/oauth";
-import { ROBINHOOD_MCP_URL, ROBINHOOD_SOURCE_ID } from "@/lib/providers/robinhood/meta";
 
-function isRobinhood(server: McpServerConfig): boolean {
-  return [server.url, ...(server.args ?? [])].some((value) => value && endpointOf(value).replace(/\/$/, "") === ROBINHOOD_MCP_URL);
-}
+/** Whether an enabled built-in module stands in for this hand-added server (`replacesMcpServer`). */
+export type ReplacedServer = (config: AppConfig, server: McpServerConfig) => boolean;
 
 /**
  * User-added MCP servers. Unlike every other module its tools come from `config.mcp.servers`
- * rather than `config.modules.mcp`, which `extraConfig` hands to `createTools` as `servers`.
+ * rather than `config.modules.mcp`, which `extraConfig` hands to `createTools` as `servers`. A
+ * server that an enabled built-in module replaces is left out, so a hand-added copy of a service
+ * (Robinhood through the old bridge) cannot get round that module's limits. The registry supplies
+ * `isReplaced`, since only it knows the modules.
  */
-export const mcpModule: Module = {
+export const createMcpModule = (isReplaced: ReplacedServer = () => false): Module => ({
   id: "mcp",
   name: "MCP servers",
   kind: "tool",
@@ -21,12 +21,7 @@ export const mcpModule: Module = {
     "Connect any Model Context Protocol server (remote HTTP or local stdio) and expose its tools to the agent.",
   settings: [],
   defaultConfig: { enabled: true },
-  extraConfig: (config) => ({
-    // A directly configured Robinhood server would bypass the native card’s account selection.
-    servers: config.modules[ROBINHOOD_SOURCE_ID]?.enabled === true
-      ? config.mcp.servers.filter((server) => !isRobinhood(server))
-      : config.mcp.servers,
-  }),
+  extraConfig: (config) => ({ servers: config.mcp.servers.filter((server) => !isReplaced(config, server)) }),
 
   async createTools(cfg, ctx: ModuleContext): Promise<FinanceTool[]> {
     const servers = (Array.isArray(cfg.servers) ? cfg.servers : []) as McpServerConfig[];
@@ -45,4 +40,4 @@ export const mcpModule: Module = {
     );
     return lists.flat();
   },
-};
+});

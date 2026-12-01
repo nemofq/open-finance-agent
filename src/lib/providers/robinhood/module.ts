@@ -1,12 +1,12 @@
 import type { McpServerConfig } from "@/lib/config/schema";
 import { readConfig } from "@/lib/config/store";
 import { connect } from "@/lib/mcp/client";
-import { isSignedIn, SignInRequiredError } from "@/lib/mcp/oauth";
+import { endpointOf, isSignedIn, SignInRequiredError } from "@/lib/mcp/oauth";
 import { mcpServerTools } from "@/lib/mcp/tools";
 import { settingList } from "@/lib/tools/config";
 import type { FinanceTool, Module } from "@/lib/tools/contracts";
 import { errorMessage, isRecord } from "@/lib/utils";
-import { loadRobinhoodAccounts, ROBINHOOD_ACCOUNTS_SETTING } from "./accounts";
+import { accountChoices, loadRobinhoodAccounts, ROBINHOOD_ACCOUNTS_SETTING, type RobinhoodAccount } from "./accounts";
 import { accountToolAvailable, accountToolDescription, runAccountTool } from "./account-tools";
 import {
   isRobinhoodReadTool,
@@ -74,6 +74,13 @@ export const robinhoodModule: Module = {
 
   settings: [
     {
+      key: ROBINHOOD_ACCOUNTS_SETTING,
+      label: "Accounts the agent can read",
+      type: "multiselect",
+      optionsFromModule: true,
+      help: "Robinhood's sign-in covers every account you hold; the agent reads only the ones ticked here. Signing out, or signing in again from another address, clears these choices.",
+    },
+    {
       key: "allowTools",
       label: "Tools",
       type: "multiselect",
@@ -81,7 +88,7 @@ export const robinhoodModule: Module = {
         value,
         label: robinhoodReadTools[value]?.account ? `${value} (your account)` : value,
       })),
-      help: "Tools marked your account require both a tool and an account selection. Some require all accounts. Results become evidence in this chat.",
+      help: "Tools marked your account need an account ticked above too, and some need every account ticked. Their results become evidence in the chat.",
     },
   ],
 
@@ -92,6 +99,21 @@ export const robinhoodModule: Module = {
   },
 
   signInServer: robinhoodPreset,
+
+  // The old mcp-remote bridge, or Robinhood added by URL, would otherwise reach every account.
+  replacesMcpServer: (server) =>
+    [server.url, ...(server.args ?? [])].some((value) => value !== undefined && endpointOf(value).replace(/\/$/, "") === ROBINHOOD_MCP_URL),
+
+  ui: {
+    async options(key, cfg, signal) {
+      if (key !== ROBINHOOD_ACCOUNTS_SETTING) return { options: [] };
+      const server = robinhoodPreset(cfg);
+      if (!isSignedIn(server)) return { options: [], message: "Sign in to list your Robinhood accounts." };
+      const accounts = accountChoices(await loadRobinhoodAccounts(server, signal, { fresh: true }));
+      if (accounts.length === 0) return { options: [], message: "Robinhood did not list any accounts." };
+      return { options: accounts.map(({ value, lastFour, type }) => ({ value, label: `${type} · ••••${lastFour}` })) };
+    },
+  },
 
   async validate(cfg) {
     const server = robinhoodPreset(cfg);
@@ -119,7 +141,15 @@ export const robinhoodModule: Module = {
     if (allowed.size === 0 || !isSignedIn(server)) return [];
     const choices = new Set(settingList(cfg, ROBINHOOD_ACCOUNTS_SETTING));
     const hasAccountTools = choices.size > 0 && [...allowed].some((name) => robinhoodReadTools[name]?.account);
-    const accounts = hasAccountTools ? await loadRobinhoodAccounts(server) : [];
+    let accounts: RobinhoodAccount[] = [];
+    if (hasAccountTools) {
+      try {
+        accounts = await loadRobinhoodAccounts(server);
+      } catch (error) {
+        // Without the account list no account tool is offered; market data still is.
+        ctx.log(`Robinhood accounts unavailable, so account tools are left out: ${errorMessage(error)}`);
+      }
+    }
     const currentChoices = () => {
       const current = readConfig().modules[ROBINHOOD_SOURCE_ID];
       if (current?.enabled !== true || !isSignedIn(server)) return new Set<string>();

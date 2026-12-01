@@ -211,6 +211,11 @@ from `signInServer(cfg)`; its card then offers Sign in and Sign out, and `isSign
 is the example: a preset like Alpha Vantage's, whose fixed list of read tools is the only thing it
 can ever offer.
 
+A `multiselect` field marked `optionsFromModule` gets its choices at runtime from `ui.options(key,
+cfg)`, such as the accounts a signed-in server reports. A module that replaces a service users may
+also have added as an MCP server by hand declares `replacesMcpServer(server)`; while the module is
+enabled, such a server offers no tools, so it cannot get round the module's limits.
+
 `ui.quote(symbol, cfg)` and `ui.searchSymbols(query, cfg)` feed the ticker hover card and the `$`
 autocomplete when present, given the same config as `createTools`; the first enabled module in
 registry order that quotes prices the card. Their shapes are in `src/lib/tickers/types.ts`.

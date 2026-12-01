@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { offlineContext } from "@/lib/tools/testing";
-import { parseAccounts } from "./accounts";
+import { clearRobinhoodAccounts, parseAccounts } from "./accounts";
 import { individual, registration, sampleAccounts } from "./accounts.fixture";
 import { robinhoodReadTools } from "./meta";
 import { robinhoodModule, robinhoodPreset, robinhoodToolOptions } from "./module";
@@ -33,6 +33,7 @@ const served = [
 ];
 
 beforeEach(() => {
+  clearRobinhoodAccounts();
   signedIn.current = true;
   saved.robinhood = undefined;
   callTool.mockReset();
@@ -92,7 +93,7 @@ describe("Robinhood connection", () => {
     const config = { enabled: true, allowTools: ["get_equity_positions"], selectedAccounts: [account.value] };
     saved.robinhood = config;
     const response = (data: unknown) => ({ content: [{ type: "text", text: JSON.stringify({ data }) }] });
-    callTool.mockResolvedValueOnce(response(sampleAccounts)).mockResolvedValueOnce(response(sampleAccounts))
+    callTool.mockResolvedValueOnce(response(sampleAccounts))
       .mockResolvedValueOnce(response({ positions: [{ symbol: "TEST", quantity: "4" }] }));
     const [positions] = await robinhoodModule.createTools(config, offlineContext());
     expect(positions.description).toContain("ending in 2345");
@@ -101,7 +102,36 @@ describe("Robinhood connection", () => {
     expect(result.content).toEqual([{ type: "text", text: JSON.stringify({
       data: { account_number: "2345", positions: [{ symbol: "TEST", quantity: "4" }] },
     }) }]);
-    expect(callTool.mock.calls[2][0]).toEqual({ name: "get_equity_positions", arguments: { account_number: individual } });
+    // Building the tools and the call share one account list.
+    expect(callTool.mock.calls.map(([request]) => request.name)).toEqual(["get_accounts", "get_equity_positions"]);
+    expect(callTool.mock.calls[1][0]).toEqual({ name: "get_equity_positions", arguments: { account_number: individual } });
+  });
+
+  it("keeps market tools when the account list cannot be read", async () => {
+    const config = { enabled: true, allowTools: ["get_equity_quotes", "get_equity_positions"], selectedAccounts: ["any-choice"] };
+    callTool.mockRejectedValueOnce(new Error("Robinhood is down"));
+    const logged: string[] = [];
+    const tools = await robinhoodModule.createTools(config, offlineContext({ log: (line) => logged.push(line) }));
+    expect(tools.map((built) => built.label)).toEqual(["get_equity_quotes"]);
+    expect(logged).toEqual([expect.stringContaining("account tools are left out")]);
+  });
+
+  it("lists the signed-in accounts as picker options, masked, and asks for a sign-in first", async () => {
+    callTool.mockResolvedValueOnce({ content: [{ type: "text", text: JSON.stringify({ data: sampleAccounts }) }] });
+    const listed = await robinhoodModule.ui?.options?.("selectedAccounts", {});
+    expect(listed?.options.map(({ label }) => label)).toEqual([
+      "Individual · ••••2345", "Individual · Crypto · ••••0123", "MCP · ••••6789", "MCP · Crypto · ••••0456",
+    ]);
+    expect(JSON.stringify(listed)).not.toContain(individual);
+    signedIn.current = false;
+    expect(await robinhoodModule.ui?.options?.("selectedAccounts", {})).toEqual({ options: [], message: expect.stringContaining("Sign in") });
+  });
+
+  it("stands in for a hand-added Robinhood server, by URL or through the old bridge", () => {
+    const replaces = robinhoodModule.replacesMcpServer!;
+    expect(replaces({ id: "a", name: "A", enabled: true, transport: "http", url: "https://agent.robinhood.com/mcp/trading/" })).toBe(true);
+    expect(replaces({ id: "b", name: "B", enabled: true, transport: "stdio", command: "node", args: ["proxy.js", "https://agent.robinhood.com/mcp/trading", "--transport", "http-only"] })).toBe(true);
+    expect(replaces({ id: "c", name: "C", enabled: true, transport: "http", url: "https://wiki.test/mcp" })).toBe(false);
   });
 
   it("offers nothing before sign-in, on a historical turn, or with an emptied selection", async () => {

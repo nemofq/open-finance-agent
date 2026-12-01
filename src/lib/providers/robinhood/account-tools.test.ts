@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { accountToolAvailable, runAccountTool } from "./account-tools";
-import { accountChoices, parseAccounts } from "./accounts";
+import { accountChoices, clearRobinhoodAccounts, parseAccounts } from "./accounts";
 import { individual, individualCrypto, mcp, mcpCrypto, registration, sampleAccounts } from "./accounts.fixture";
 import { robinhoodPreset } from "./module";
 
@@ -20,6 +20,8 @@ const equityArgs = new Set(["account_number", "nonzero", "cursor"]);
 const result = (data: unknown) => ({ content: [{ type: "text", text: JSON.stringify({ data, guide: "Provider guide" }) }] });
 
 beforeEach(() => {
+  // Each case scripts Robinhood's replies from the account list on, so none is reused.
+  clearRobinhoodAccounts();
   callTool.mockReset();
   callTool.mockResolvedValueOnce(result(sampleAccounts));
 });
@@ -93,9 +95,8 @@ describe("Robinhood account policy", () => {
     callTool.mockResolvedValueOnce(result({ other: mcp }));
     await expect(runAccountTool(server, "get_equity_positions", equityArgs, {}, () => selected))
       .rejects.toThrow(/unrecognized positions/);
-    callTool.mockResolvedValueOnce(result(sampleAccounts)).mockResolvedValueOnce({
-      isError: true, content: [{ type: "text", text: individual }],
-    });
+    // The account list is reused from the first call, so the next reply is the read itself.
+    callTool.mockResolvedValueOnce({ isError: true, content: [{ type: "text", text: individual }] });
     await expect(runAccountTool(server, "get_equity_positions", equityArgs, {}, () => selected))
       .rejects.toThrow(/^Robinhood refused get_equity_positions\./);
   });

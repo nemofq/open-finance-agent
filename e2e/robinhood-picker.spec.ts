@@ -3,10 +3,10 @@ import { expect, test } from "@playwright/test";
 test("Robinhood shows masked account choices and saves only explicitly selected accounts", async ({ page }) => {
   await page.route("**/api/settings/modules/robinhood/sign-in", (route) =>
     route.fulfill({ json: { signedIn: true } }));
-  await page.route("**/api/settings/robinhood/accounts", (route) =>
-    route.fulfill({ json: { signedIn: true, accounts: [
-      { value: "individual-choice", type: "Individual", lastFour: "2345" },
-      { value: "crypto-choice", type: "Individual · Crypto", lastFour: "0123" },
+  await page.route("**/api/settings/modules/robinhood/options/selectedAccounts", (route) =>
+    route.fulfill({ json: { options: [
+      { value: "individual-choice", label: "Individual · ••••2345" },
+      { value: "crypto-choice", label: "Individual · Crypto · ••••0123" },
     ] } }));
   await page.goto("/settings/providers");
 

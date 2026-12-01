@@ -94,8 +94,10 @@ Settings, chats and holdings live in `~/.open-finance-agent`; set `OFA_HOME` to 
 In **Settings › Data connections › Robinhood**, choose **Sign in** and log in on Robinhood's own
 page; the first time, Robinhood asks you to open the account it uses for agents. Then turn the
 connection on and pick its tools. It only reads: quotes, price history, fundamentals and earnings
-by default, and your portfolio and positions once you tick those tools. Tools that place, cancel
-or change orders are never offered to the agent. The sign-in is kept on this machine, and Sign out forgets it.
+by default. Robinhood's sign-in covers every account you hold, so for positions and orders you
+also tick which accounts the agent may read; it sees only those, and only their last four digits.
+Tools that place, cancel or change orders are never offered to the agent. The sign-in is kept on
+this machine, and Sign out forgets it.
 
 The browser must come back to the app at the address it signed in from, so sign in with the app
 open at that address (`localhost`, or the same Tailscale URL). If you connected Robinhood earlier

@@ -9,7 +9,6 @@ import { readConfig } from "@/lib/config/store";
 import { configPath } from "@/lib/paths";
 import { alphaVantageModule } from "@/lib/providers/alphavantage/module";
 import { edgarModule } from "@/lib/providers/edgar/module";
-import { mcpModule } from "@/lib/providers/mcp/module";
 import { reportsModule } from "@/lib/reports/tool";
 import {
   enablesOnSave,
@@ -26,6 +25,9 @@ import {
 import type { Module } from "./contracts";
 import { builtinModules, toModuleSummary } from "./registry";
 import { offlineContext } from "./testing";
+
+// The registry's instance, which knows which built-in modules replace a hand-added server.
+const mcpModule = builtinModules.find((module) => module.id === "mcp")!;
 
 let home: string;
 

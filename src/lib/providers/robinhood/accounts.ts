@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import type { McpServerConfig } from "@/lib/config/schema";
 import { connect } from "@/lib/mcp/client";
 import { readSignIn, SignInRequiredError } from "@/lib/mcp/oauth";
+import { processSingleton } from "@/lib/process-state";
 import { isRecord } from "@/lib/utils";
 
 export const ROBINHOOD_ACCOUNTS_SETTING = "selectedAccounts";
@@ -75,10 +76,34 @@ export async function readAccountTool(
   return accountData(content[0].text);
 }
 
-export async function loadRobinhoodAccounts(server: McpServerConfig, signal?: AbortSignal): Promise<RobinhoodAccount[]> {
+/** How long an account list is reused: building a turn's tools and each account call would otherwise ask again. */
+const ACCOUNTS_TTL_MS = 5 * 60_000;
+
+/**
+ * The last account list per client registration, in memory only: it holds full account numbers,
+ * so it never goes to the cache folder. A new sign-in is a new registration, so it never sees
+ * another sign-in's list.
+ */
+function accountCache(): Map<string, { at: number; accounts: RobinhoodAccount[] }> {
+  return processSingleton("robinhood.accounts", () => new Map<string, { at: number; accounts: RobinhoodAccount[] }>());
+}
+
+/** Forget every cached account list; tests start from none. */
+export function clearRobinhoodAccounts(): void {
+  accountCache().clear();
+}
+
+export async function loadRobinhoodAccounts(
+  server: McpServerConfig, signal?: AbortSignal, options: { fresh?: boolean } = {},
+): Promise<RobinhoodAccount[]> {
   const signIn = readSignIn(server);
   if (!signIn?.tokens || !signIn.client?.client_id) throw new SignInRequiredError(server);
-  return parseAccounts(await readAccountTool(server, "get_accounts", {}, signal), signIn.client.client_id);
+  const clientId = signIn.client.client_id;
+  const cached = accountCache().get(clientId);
+  if (!options.fresh && cached && Date.now() - cached.at < ACCOUNTS_TTL_MS) return cached.accounts;
+  const accounts = parseAccounts(await readAccountTool(server, "get_accounts", {}, signal), clientId);
+  accountCache().set(clientId, { at: Date.now(), accounts });
+  return accounts;
 }
 
 export function accountChoices(accounts: readonly RobinhoodAccount[]): AccountChoice[] {
