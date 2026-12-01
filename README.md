@@ -8,7 +8,9 @@
 </p>
 
 <p align="center">
-  <a href="docs/images/screenshot.png"><img src="docs/images/screenshot.png" alt="Open Finance Agent answering an NVIDIA earnings preview: the tool trace with source tiers and evidence ids on the left, the generated report with sourced numbers on the right" width="100%" /></a>
+  <a href="https://youtu.be/tavwMD9j3is"><img src="docs/images/screenshot-video.png" alt="Watch the demo video on YouTube. The thumbnail shows Open Finance Agent answering an NVIDIA earnings preview: the tool trace with source tiers and evidence ids on the left, the generated report with sourced numbers on the right" width="100%" /></a>
+  <br />
+  <a href="https://youtu.be/tavwMD9j3is">▶ Watch the demo on YouTube</a> · <a href="docs/images/screenshot.png">Full-size screenshot</a>
 </p>
 
 **Open Finance Agent is a harness built for financial research and analysis**, similar to
