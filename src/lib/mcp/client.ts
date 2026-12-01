@@ -6,6 +6,9 @@ import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import { createHash } from "node:crypto";
 import type { McpServerConfig } from "@/lib/config/schema";
 import { processSingleton } from "@/lib/process-state";
+import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
+import { declaresWrite } from "./annotations";
+import { SignInRequiredError, storedSignInProvider } from "./oauth";
 import type { McpToolInfo } from "./types";
 
 const CONNECT_TIMEOUT_MS = 20_000;
@@ -126,17 +129,36 @@ async function connectWith(server: McpServerConfig, key: string, transport: Tran
   return client;
 }
 
+/**
+ * The server refused for want of a sign-in: a 401 to a server that carries no key of its own. One
+ * that sends an `Authorization` header (StockFit's API key) was refused that key, which its own
+ * error says better.
+ */
+function needsSignIn(server: McpServerConfig, error: unknown): boolean {
+  const sendsKey = Object.keys(server.headers ?? {}).some((name) => name.toLowerCase() === "authorization");
+  return !sendsKey && (error instanceof UnauthorizedError || (error as { code?: unknown }).code === 401);
+}
+
 async function open(server: McpServerConfig, key: string): Promise<Client> {
   if (server.transport === "stdio") return connectWith(server, key, stdioTransport(server));
 
   const url = requireUrl(server);
   const requestInit = server.headers ? { headers: server.headers } : undefined;
+  // Read per connection: a sign-in or sign-out disconnects the server, so the next one sees it.
+  const authProvider = storedSignInProvider(server);
   try {
-    return await connectWith(server, key, new StreamableHTTPClientTransport(url, { requestInit }));
+    return await connectWith(server, key, new StreamableHTTPClientTransport(url, { requestInit, authProvider }));
   } catch (error) {
+    if (error instanceof SignInRequiredError) throw error;
+    if (needsSignIn(server, error)) throw new SignInRequiredError(server);
     if (!isHttpClientError(error)) throw error;
     // Servers predating Streamable HTTP answer the POST with 4xx; they still speak the older SSE transport.
-    return await connectWith(server, key, new SSEClientTransport(url, { requestInit }));
+    try {
+      return await connectWith(server, key, new SSEClientTransport(url, { requestInit, authProvider }));
+    } catch (fallback) {
+      if (needsSignIn(server, fallback)) throw new SignInRequiredError(server);
+      throw fallback;
+    }
   }
 }
 
@@ -166,5 +188,9 @@ export function connect(server: McpServerConfig): Promise<Client> {
 export async function listServerTools(server: McpServerConfig): Promise<McpToolInfo[]> {
   const client = await connect(server);
   const { tools } = await client.listTools();
-  return tools.map((tool) => ({ name: tool.name, description: tool.description ?? "" }));
+  return tools.map((tool) => ({
+    name: tool.name,
+    description: tool.description ?? "",
+    ...(declaresWrite(tool) ? { writes: true } : {}),
+  }));
 }

@@ -16,7 +16,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import type { McpServerClass, McpServerConfig } from "@/lib/config/schema";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { getJson } from "@/components/shared/http-client";
+import { getJson, HttpError } from "@/components/shared/http-client";
 import { PendingButton } from "@/components/shared/pending-button";
 import { useDialogSubject } from "@/components/shared/use-dialog-subject";
 import { errorMessage } from "@/lib/utils";
@@ -26,13 +26,14 @@ import { StatusLine } from "@/components/shared/field-row";
 import { mcpServerUnit } from "./settings-units";
 import { serverClass as classOf } from "@/lib/mcp/server-class";
 import type { McpToolInfo } from "@/lib/mcp/types";
+import { SignInControl } from "./sign-in-control";
 import { ToolAllowlist } from "./tool-allowlist";
 import type { SettingsStore } from "./use-settings";
 
 type Probe =
   | { status: "loading" }
   | { status: "ok"; tools: McpToolInfo[] }
-  | { status: "error"; message: string };
+  | { status: "error"; message: string; code?: string };
 
 /** What the section says about itself, and what it says when the user has none of its class yet. */
 const sectionCopy: Record<McpServerClass, { description: string; empty: string }> = {
@@ -100,6 +101,17 @@ function ServerCard({
           <EnabledSwitch checked={server.enabled} disabled={saving} onCheckedChange={onEnabledChange} />
         </CardAction>
       </CardHeader>
+      {server.transport === "http" ? (
+        <CardContent>
+          <SignInControl
+            url={`/api/mcp/servers/${encodeURIComponent(server.id)}/sign-in`}
+            name={server.name}
+            onlyWhenNeeded
+            needed={probe?.status === "error" && probe.code === "sign_in_required"}
+            onChange={onTest}
+          />
+        </CardContent>
+      ) : null}
       {probe && probe.status !== "loading" ? (
         <CardContent>
           {probe.status === "error" ? (
@@ -107,7 +119,12 @@ function ServerCard({
           ) : probe.tools.length === 0 ? (
             <StatusLine ok>This server exposes no tools.</StatusLine>
           ) : (
-            <ToolAllowlist tools={probe.tools} value={server.allowTools ?? []} onChange={onAllowToolsChange} />
+            <ToolAllowlist
+              tools={probe.tools}
+              value={server.allowTools ?? []}
+              onChange={onAllowToolsChange}
+              readsOnly={classOf(server) === "data"}
+            />
           )}
         </CardContent>
       ) : null}
@@ -165,7 +182,8 @@ export function McpServersSection({ store, serverClass }: McpServersSectionProps
       const res = await getJson<{ tools: McpToolInfo[] }>(`/api/mcp/servers/${encodeURIComponent(id)}/tools`);
       setProbes((current) => ({ ...current, [id]: { status: "ok", tools: res.tools ?? [] } }));
     } catch (err) {
-      setProbes((current) => ({ ...current, [id]: { status: "error", message: errorMessage(err) } }));
+      const code = err instanceof HttpError ? err.code : undefined;
+      setProbes((current) => ({ ...current, [id]: { status: "error", message: errorMessage(err), code } }));
     }
   };
 

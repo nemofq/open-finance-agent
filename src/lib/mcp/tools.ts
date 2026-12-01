@@ -11,6 +11,7 @@ import { sourceRequest } from "@/lib/data/source-snapshot";
 import type { StructuredDetails } from "@/lib/evidence/types";
 import { stableStringify } from "@/lib/text/stable-json";
 import type { FinanceTool, ToolMeta } from "@/lib/tools/contracts";
+import { declaresWrite } from "./annotations";
 import { connect } from "./client";
 import { serverClass } from "./server-class";
 import type { McpInputSchema } from "./types";
@@ -20,7 +21,10 @@ type ContentBlock = { type: string; text?: string; [key: string]: unknown };
 
 export interface McpToolOptions {
   /** Further restrict the server allowlist for this module context, using raw MCP names. */
-  include?: (toolName: string) => boolean;
+  include?: (toolName: string, schema: McpInputSchema) => boolean;
+  describe?: (toolName: string, description: string) => string;
+  /** A provider may own the call boundary when raw arguments/results must stay out of snapshots. */
+  execute?: (toolName: string, accepts: ReadonlySet<string>) => FinanceTool["execute"] | undefined;
   /** Metadata for one of the server's tools, by its raw MCP name; defaults to the server's own class/tier/coverage. */
   meta?: (toolName: string) => ToolMeta;
   /**
@@ -87,7 +91,11 @@ export function resultText(content: ContentBlock[] | undefined): string {
     .join("\n");
 }
 
-/** Every tool a server exposes, filtered by its allowlist, as pi agent tools. */
+/**
+ * Every tool a server exposes, filtered by its allowlist, as pi agent tools. A data connection
+ * only reads, and the harness treats its tools as reads, so a tool that declares a write (an
+ * order, a cancellation, an edited list) is never offered from one, allowlisted or not.
+ */
 export async function mcpServerTools(server: McpServerConfig, options?: McpToolOptions): Promise<FinanceTool[]> {
   const tools = await sourceRequest(
     { source: `mcp:${server.id}`, operation: "list-tools", args: {} },
@@ -96,8 +104,10 @@ export async function mcpServerTools(server: McpServerConfig, options?: McpToolO
       return (await client.listTools()).tools;
     },
   );
+  const readsOnly = serverClass(server) === "data";
   const allowed = tools.filter((tool) =>
-    (!server.allowTools?.length || server.allowTools.includes(tool.name)) && (options?.include?.(tool.name) ?? true));
+    !(readsOnly && declaresWrite(tool)) &&
+    (!server.allowTools?.length || server.allowTools.includes(tool.name)) && (options?.include?.(tool.name, tool.inputSchema as McpInputSchema) ?? true));
 
   const ttl = server.cacheTtlSeconds ?? 0;
   const limiter = options?.rateLimit ? limiterFor(server.id, options.rateLimit) : undefined;
@@ -121,10 +131,10 @@ export async function mcpServerTools(server: McpServerConfig, options?: McpToolO
     return {
       name: agentToolName(server.id, tool.name),
       label: tool.name,
-      description: tool.description ?? tool.name,
+      description: options?.describe?.(tool.name, tool.description ?? tool.name) ?? tool.description ?? tool.name,
       parameters: toParameters(tool.inputSchema as McpInputSchema),
       meta: options?.meta?.(tool.name) ?? defaultServerMeta(server),
-      execute: async (_toolCallId, params, signal) => {
+      execute: options?.execute?.(tool.name, declared) ?? (async (_toolCallId, params, signal) => {
         const raw = (params ?? {}) as Record<string, unknown>;
         const args = options?.prepareArgs?.(raw, declared) ?? raw;
         // `cached` only stores resolved values, so failures are never cached.
@@ -139,7 +149,7 @@ export async function mcpServerTools(server: McpServerConfig, options?: McpToolO
         // turns whose as-of dates differ.
         const processed = options?.postProcess?.(tool.name, args, body);
         return { content: [{ type: "text", text: processed?.text ?? body }], details: processed?.details ?? {} };
-      },
+      }),
     };
   });
 }

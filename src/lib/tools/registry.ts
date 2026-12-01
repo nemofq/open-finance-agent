@@ -1,18 +1,27 @@
 import type { Module, ModuleSummary } from "@/lib/tools/contracts";
+import { moduleEnabled } from "@/lib/tools/config";
 import { alphaVantageModule } from "@/lib/providers/alphavantage/module";
 import { attachmentsModule } from "@/lib/attachments/tool";
 import { edgarModule } from "@/lib/providers/edgar/module";
 import { evidenceModule } from "@/lib/evidence/tool";
-import { mcpModule } from "@/lib/providers/mcp/module";
+import { createMcpModule } from "@/lib/providers/mcp/module";
 import { memoryModule } from "@/lib/memory/tool";
 import { portfolioModule } from "@/lib/portfolio/tool";
 import { pythonModule } from "@/lib/calculator/tool";
 import { quotesModule } from "@/lib/quotes/tool";
+import { robinhoodModule } from "@/lib/providers/robinhood/module";
 import { reportsModule } from "@/lib/reports/tool";
 import { skillsModule } from "@/lib/skills/tool";
 import { scheduledModule } from "@/lib/scheduled/tool";
 import { stockfitModule } from "@/lib/providers/stockfit/module";
 import { tavilyModule } from "@/lib/providers/tavily/module";
+
+/**
+ * Hand-added MCP servers, minus any that an enabled built-in module replaces. Read at call time,
+ * so the reference to `builtinModules` below is settled by then.
+ */
+const mcpModule = createMcpModule((config, server) =>
+  builtinModules.some((module) => module.replacesMcpServer?.(server) === true && moduleEnabled(config.modules, module)));
 
 /**
  * The extension point of the app. To add a data provider or tool:
@@ -28,6 +37,7 @@ export const builtinModules: Module[] = [
   edgarModule,
   alphaVantageModule,
   stockfitModule,
+  robinhoodModule,
   tavilyModule,
   quotesModule,
   pythonModule,
@@ -43,5 +53,14 @@ export const builtinModules: Module[] = [
 
 export function toModuleSummary(module: Module): ModuleSummary {
   const { id, name, kind, description, settings, defaultConfig } = module;
-  return { id, name, kind, description, settings, defaultConfig, hasValidate: typeof module.validate === "function" };
+  return {
+    id,
+    name,
+    kind,
+    description,
+    settings,
+    defaultConfig,
+    hasValidate: typeof module.validate === "function",
+    hasSignIn: typeof module.signInServer === "function",
+  };
 }

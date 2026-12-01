@@ -78,6 +78,16 @@ export function setCredentialsFile(file: string | undefined): string | undefined
   return previous;
 }
 
+/**
+ * MCP server sign-ins: one owner-only file per server holding its OAuth client registration and
+ * tokens. Under the process's data root for the reason `authPath` is: a sign-in is the person's,
+ * and a refresh written to a benchmark task's copy would spend the token the real file holds. Not
+ * `mcp-auth/`, which the earlier `mcp-remote` bridge setup for Robinhood used for its own tokens.
+ */
+export function mcpAuthDir(): string {
+  return path.join(processDataDir(), "mcp-sign-ins");
+}
+
 export function memoryPath(): string {
   return path.join(dataDir(), "memory.md");
 }
