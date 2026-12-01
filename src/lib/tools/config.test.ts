@@ -9,7 +9,6 @@ import { readConfig } from "@/lib/config/store";
 import { configPath } from "@/lib/paths";
 import { alphaVantageModule } from "@/lib/providers/alphavantage/module";
 import { edgarModule } from "@/lib/providers/edgar/module";
-import { mcpModule } from "@/lib/providers/mcp/module";
 import { reportsModule } from "@/lib/reports/tool";
 import {
   enablesOnSave,
@@ -26,6 +25,9 @@ import {
 import type { Module } from "./contracts";
 import { builtinModules, toModuleSummary } from "./registry";
 import { offlineContext } from "./testing";
+
+// The registry's instance, which knows which built-in modules replace a hand-added server.
+const mcpModule = builtinModules.find((module) => module.id === "mcp")!;
 
 let home: string;
 
@@ -81,6 +83,19 @@ describe("module settings", () => {
     await collectTools(config, [{ ...newcomer, extraConfig: (saved) => ({ servers: saved.mcp.servers }) }], offlineContext());
     expect(received).toEqual([{ enabled: true, region: "us", limit: 5, servers: [server] }]);
     expect(moduleConfig(config, mcpModule)).toEqual({ enabled: true, servers: [server] });
+  });
+
+  it("excludes a manually configured Robinhood bridge while the native connection is enabled", () => {
+    const config = defaultConfig();
+    const robinhood = {
+      id: "legacy", name: "Legacy", enabled: true, transport: "stdio" as const,
+      command: "mcp-remote", args: ["https://agent.robinhood.com/mcp/trading"],
+    };
+    const unrelated = { id: "wiki", name: "Wiki", enabled: true, transport: "http" as const, url: "https://wiki.test/mcp" };
+    config.mcp.servers = [robinhood, unrelated];
+    expect(moduleConfig(config, mcpModule).servers).toEqual([robinhood, unrelated]);
+    config.modules.robinhood = { enabled: true };
+    expect(moduleConfig(config, mcpModule).servers).toEqual([unrelated]);
   });
 
   it("agree between the agent and the settings page for every built-in module on a fresh install", () => {

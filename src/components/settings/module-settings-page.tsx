@@ -6,6 +6,7 @@ import type { McpServerClass } from "@/lib/config/schema";
 import type { Module } from "@/lib/tools/contracts";
 import { McpServersSection } from "./mcp-servers-section";
 import { ModuleCards } from "./module-cards";
+import { useSignInOutcome } from "./sign-in-control";
 import { useSettings } from "./use-settings";
 
 export interface ModuleSettingsPageProps {
@@ -23,6 +24,8 @@ export function ModuleSettingsPage({ kind, title, description, emptyHint, mcpCla
   // One store per page: modules and MCP servers save into the same config, from the same baseline.
   const store = useSettings();
   useUnsavedChangesWarning(store.dirty);
+  // A provider's sign-in page sends the browser back here with how it went.
+  useSignInOutcome();
 
   return (
     <div className="space-y-8">

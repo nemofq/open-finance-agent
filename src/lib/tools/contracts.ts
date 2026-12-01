@@ -5,7 +5,7 @@
 import type { AgentTool } from "@earendil-works/pi-agent-core";
 import type { TSchema } from "typebox";
 import type { StoredAttachment } from "@/lib/attachments/types";
-import type { AppConfig, coverageDomains } from "@/lib/config/schema";
+import type { AppConfig, coverageDomains, McpServerConfig } from "@/lib/config/schema";
 import type { EvidenceLedger } from "@/lib/evidence/types";
 import type { Quote, SymbolHit } from "@/lib/tickers/types";
 
@@ -79,6 +79,18 @@ export interface SettingsField {
   helpUrl?: string;
   required?: boolean;
   options?: { value: string; label: string }[];
+  /**
+   * A `multiselect` whose options the module lists at runtime through `ui.options`, such as the
+   * accounts a signed-in server reports. The settings card loads them when it opens.
+   */
+  optionsFromModule?: boolean;
+}
+
+/** What `ui.options` answers: the choices, or why there are none yet. */
+export interface ModuleOptions {
+  options: { value: string; label: string }[];
+  /** Shown instead of, or under, the choices, e.g. "Sign in to list your accounts." */
+  message?: string;
 }
 
 /** Whether a turn answers a chat message or runs a scheduled task, and which task. */
@@ -126,6 +138,16 @@ export interface Module {
    */
   extraConfig?(config: AppConfig): Record<string, unknown>;
   validate?(cfg: Record<string, unknown>): Promise<{ ok: boolean; message: string }>;
+  /**
+   * The remote MCP server this module signs in to with OAuth, from its config. Its settings card
+   * then offers Sign in and Sign out, and the tokens are kept apart from config.json.
+   */
+  signInServer?(cfg: Record<string, unknown>): McpServerConfig;
+  /**
+   * Whether a hand-added MCP server reaches the same service this module does. While the module
+   * is enabled, such a server offers no tools, so it cannot get round the module's limits.
+   */
+  replacesMcpServer?(server: McpServerConfig): boolean;
   createTools(cfg: Record<string, unknown>, ctx: ModuleContext): Promise<FinanceTool[]>;
   /**
    * Hooks the ticker hover card and the `$` autocomplete call on an enabled module, with the same
@@ -134,6 +156,8 @@ export interface Module {
   ui?: {
     quote?(symbol: string, cfg: Record<string, unknown>): Promise<Quote | null>;
     searchSymbols?(query: string, cfg: Record<string, unknown>): Promise<SymbolHit[]>;
+    /** The options of a settings field marked `optionsFromModule`, by its key. */
+    options?(key: string, cfg: Record<string, unknown>, signal?: AbortSignal): Promise<ModuleOptions>;
   };
 }
 
@@ -150,4 +174,6 @@ export interface ModuleSummary {
   defaultConfig: Record<string, unknown>;
   /** The module ships a `validate()` hook, so its card is worth offering a Validate button. */
   hasValidate: boolean;
+  /** The module signs in to a server with OAuth (`signInServer`), so its card offers Sign in. */
+  hasSignIn: boolean;
 }

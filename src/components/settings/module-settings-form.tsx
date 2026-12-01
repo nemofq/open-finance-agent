@@ -20,7 +20,9 @@ import { postJson } from "@/components/shared/http-client";
 import { PendingButton } from "@/components/shared/pending-button";
 import { EnabledSwitch, SaveButton } from "@/components/shared/page-shell";
 import { CheckboxGroup, EnumField, Field, FieldHelp, StatusLine } from "@/components/shared/field-row";
+import { ModuleOptionsField } from "./module-options-field";
 import { SecretField } from "./secret-field";
+import { SignInControl } from "./sign-in-control";
 import { TagInput } from "./tag-input";
 
 type ModuleConfig = Record<string, unknown>;
@@ -38,11 +40,16 @@ const asPlaceholder = (value: unknown): string | undefined => {
 
 /** One settings field, rendered from its declared `type`; unknown types degrade to a text input. */
 function ModuleField({
+  moduleId,
+  refreshKey,
   field,
   value,
   defaultValue,
   onChange,
 }: {
+  moduleId: string;
+  /** Lists a field's module options again, e.g. after a sign-in. */
+  refreshKey: unknown;
   field: SettingsField;
   value: unknown;
   /** The module's `defaultConfig` entry for this field, offered as a placeholder for `text`. */
@@ -86,6 +93,18 @@ function ModuleField({
         helpUrl={field.helpUrl}
         required
         onChange={(next) => onChange(next ?? "")}
+      />
+    );
+  }
+
+  if (field.type === "multiselect" && field.optionsFromModule) {
+    return (
+      <ModuleOptionsField
+        moduleId={moduleId}
+        field={field}
+        value={asStringArray(value)}
+        onChange={onChange}
+        refreshKey={refreshKey}
       />
     );
   }
@@ -148,6 +167,7 @@ export function ModuleSettingsForm({
   saving,
   dirty,
 }: ModuleSettingsFormProps) {
+  const [signInRevision, setSignInRevision] = useState(0);
   const [validating, setValidating] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
 
@@ -186,9 +206,18 @@ export function ModuleSettingsForm({
       </CardHeader>
       {showSave ? (
         <CardContent className="space-y-4">
+          {module.hasSignIn ? (
+            <SignInControl
+              url={`/api/settings/modules/${encodeURIComponent(module.id)}/sign-in`}
+              name={module.name}
+              onChange={() => setSignInRevision((revision) => revision + 1)}
+            />
+          ) : null}
           {module.settings.map((field) => (
             <ModuleField
               key={field.key}
+              moduleId={module.id}
+              refreshKey={signInRevision}
               field={field}
               value={config[field.key] ?? module.defaultConfig[field.key]}
               defaultValue={module.defaultConfig[field.key]}

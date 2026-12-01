@@ -53,7 +53,12 @@ export async function skillsForPrompt(config: AppConfig): Promise<{ name: string
   return modelInvocableSkills(await loadSkills()).map(({ name, description }) => ({ name, description }));
 }
 
-/** Collect the tools of every enabled module; a failing module must not break the chat. */
+/**
+ * Collect the tools of every enabled module; a failing module must not break the chat. A tool
+ * name is offered once, from the first module in registry order: a built-in connection and an
+ * MCP server the user added under the same id (Robinhood set up by hand before it was built in)
+ * would otherwise hand the model two tools of one name.
+ */
 export async function collectTools(config: AppConfig, modules: Module[], ctx: ModuleContext): Promise<FinanceTool[]> {
   const lists = await Promise.all(
     modules.map(async (module) => {
@@ -65,7 +70,15 @@ export async function collectTools(config: AppConfig, modules: Module[], ctx: Mo
       }
     }),
   );
-  return lists.flat();
+  const seen = new Set<string>();
+  return lists.flat().filter((tool) => {
+    if (!seen.has(tool.name)) {
+      seen.add(tool.name);
+      return true;
+    }
+    ctx.log(`Tool "${tool.name}" is offered by more than one connection; keeping the first.`);
+    return false;
+  });
 }
 
 /** Summarizes sensitive portfolio holdings to prevent data leakage to external tools. */

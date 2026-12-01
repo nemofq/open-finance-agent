@@ -116,7 +116,7 @@ describe("mcpServerTools", () => {
     const include = vi.fn((name: string) => name !== "snapshot");
     const tools = await mcpServerTools({ ...server, allowTools: ["snapshot", "history"] }, { include });
     expect(tools.map((entry) => entry.name)).toEqual(["alphavantage__history"]);
-    expect(include.mock.calls.flat()).toEqual(["snapshot", "history"]);
+    expect(include.mock.calls.map(([name]) => name)).toEqual(["snapshot", "history"]);
     expect(callTool).not.toHaveBeenCalled();
   });
 
@@ -153,6 +153,24 @@ describe("mcpServerTools", () => {
     const [withTtl] = await mcpServerTools({ ...server, cacheTtlSeconds: 900 });
     await withTtl.execute("call-2", { symbol: "IBM" });
     expect(calls).toEqual(['mcp:alphavantage:GLOBAL_QUOTE:{"symbol":"IBM"}']);
+  });
+});
+
+describe("tools that declare a write", () => {
+  const readOnly = { annotations: { readOnlyHint: true } };
+  const order = { annotations: { readOnlyHint: false, destructiveHint: false } };
+  const cancel = { annotations: { destructiveHint: true } };
+
+  it("are never offered from a data connection, even when allowlisted", async () => {
+    listTools.mockResolvedValue({ tools: [tool("get_quote", readOnly), tool("place_order", order), tool("cancel_order", cancel), tool("unannotated")] });
+    const tools = await mcpServerTools({ ...server, class: "data", allowTools: ["get_quote", "place_order", "cancel_order", "unannotated"] });
+    expect(tools.map((built) => built.label)).toEqual(["get_quote", "unannotated"]);
+  });
+
+  it("stay with a general server, which the user added for what its tools do", async () => {
+    listTools.mockResolvedValue({ tools: [tool("get_quote", readOnly), tool("place_order", order)] });
+    const tools = await mcpServerTools({ ...server, class: "general" });
+    expect(tools.map((built) => built.label)).toEqual(["get_quote", "place_order"]);
   });
 });
 

@@ -1,6 +1,7 @@
 import { errorResponse, jsonError } from "@/app/api/http";
 import { readConfig } from "@/lib/config/store";
 import { listServerTools } from "@/lib/mcp/client";
+import { SignInRequiredError } from "@/lib/mcp/oauth";
 import { errorMessage } from "@/lib/utils";
 
 type Params = { params: Promise<{ id: string }> };
@@ -17,8 +18,10 @@ export async function GET(_request: Request, { params }: Params) {
     if (!server) return jsonError("Unknown MCP server", 404);
     try {
       const tools = await listServerTools(server);
-      return Response.json({ tools: tools.map(({ name, description }) => ({ name, description })) });
+      return Response.json({ tools: tools.map(({ name, description, writes }) => ({ name, description, ...(writes ? { writes } : {}) })) });
     } catch (err) {
+      // The server wants the person to sign in; the card offers Sign in on this code.
+      if (err instanceof SignInRequiredError) return jsonError(err.message, 401, err.code);
       // The server could not be reached or refused the call: its failure, told as a bad gateway.
       return jsonError(errorMessage(err), 502);
     }

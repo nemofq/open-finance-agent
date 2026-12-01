@@ -131,8 +131,29 @@ the one still missing.
   point-in-time cutoff by filing date, within the history your plan serves: the free plan returns
   a statement's latest fiscal year or four quarters and two years of prices, so a historical
   question further back relies on EDGAR. Same tool allowlist and Cache TTL settings as Alpha Vantage.
+- **Robinhood** (sign in, no key) through Robinhood's official MCP server: quotes, price
+  history, fundamentals, earnings, options chains and SEC filings, and, for the accounts you
+  choose, positions, orders and results. Choose **Sign in** on its card and log in on Robinhood's
+  page; the first time, Robinhood has you open the account it uses for agents.
+  - **Read only.** Tools that place, cancel or change orders, exercise options, edit watchlists
+    or alerts, or read bank and card accounts are never offered, whatever the Tools list says.
+  - **Accounts you choose.** Robinhood's sign-in covers every account you hold, so the card lists
+    them by type and last four digits, brokerage and crypto separately, all unticked. A tool
+    marked *your account* reads only the ticked accounts, and only once both it and an account are
+    ticked; tools whose results cannot be split by account need every account ticked, and a
+    portfolio total needs its linked crypto account too. The agent sees account numbers only as
+    their last four digits. A new selection applies to the next call; earlier evidence stays.
+  - **Choices last for one sign-in.** Signing out, or signing in again from another address,
+    clears them, and the card asks you to tick the accounts again.
+  - Results are kept in the chat's evidence on this machine. Nothing is cached, and nothing is
+    offered on a historical (as-of) turn.
+  - **Coming from the `mcp-remote` bridge?** While the card is on, a hand-added Robinhood server
+    offers no tools, so it cannot get round the account choice. Delete it under MCP servers, and,
+    with the app stopped, the bridge's `mcp-runtime/` and `mcp-auth/` folders.
 - **Any MCP server**, added here as a data connection or under General tools as a general tool;
-  see [extending.md](extending.md#mcp-server) for the difference.
+  see [extending.md](extending.md#mcp-server) for the difference. A remote server that asks for
+  an OAuth sign-in shows **Sign in** on its card after **Test connection**. A data connection
+  never offers a tool whose annotations say it changes something.
 
 ## General tools
 
@@ -284,6 +305,8 @@ Everything lives in `~/.open-finance-agent`, or in `OFA_HOME`:
 ```
 config.json                 settings, providers and API keys, mode 0600
 auth.json                   sign-in tokens, mode 0600
+mcp-sign-ins/               MCP server sign-ins (OAuth registration and tokens), one file per
+                            server, mode 0600; Sign out deletes the file
 memory.md                   durable facts the agent keeps across chats
 profile.json                your investor profile; only Settings writes it. A file that cannot be
                             read is renamed profile.json.invalid-<time>, not overwritten

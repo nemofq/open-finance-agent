@@ -15,4 +15,6 @@ export interface McpInputSchema {
 export interface McpToolInfo {
   name: string;
   description: string;
+  /** The tool's annotations declare that it changes something; a data connection never offers it. */
+  writes?: boolean;
 }

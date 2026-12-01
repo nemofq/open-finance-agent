@@ -48,7 +48,10 @@ export function moduleProblems(module: Module): string[] {
   }
   for (const field of module.settings) {
     if (!(field.key in module.defaultConfig)) problems.push(`${module.id}: settings field ${field.key} has no default in defaultConfig`);
-    if ((field.type === "select" || field.type === "multiselect") && !field.options?.length) {
+    if (field.optionsFromModule) {
+      if (field.type !== "multiselect") problems.push(`${module.id}: field ${field.key} lists options from the module but is not a multiselect`);
+      if (!module.ui?.options) problems.push(`${module.id}: field ${field.key} lists options from the module, which has no ui.options`);
+    } else if ((field.type === "select" || field.type === "multiselect") && !field.options?.length) {
       problems.push(`${module.id}: ${field.type} field ${field.key} has no options`);
     }
   }
