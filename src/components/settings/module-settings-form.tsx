@@ -21,6 +21,7 @@ import { PendingButton } from "@/components/shared/pending-button";
 import { EnabledSwitch, SaveButton } from "@/components/shared/page-shell";
 import { CheckboxGroup, EnumField, Field, FieldHelp, StatusLine } from "@/components/shared/field-row";
 import { SecretField } from "./secret-field";
+import { SignInControl } from "./sign-in-control";
 import { TagInput } from "./tag-input";
 
 type ModuleConfig = Record<string, unknown>;
@@ -186,6 +187,9 @@ export function ModuleSettingsForm({
       </CardHeader>
       {showSave ? (
         <CardContent className="space-y-4">
+          {module.hasSignIn ? (
+            <SignInControl url={`/api/settings/modules/${encodeURIComponent(module.id)}/sign-in`} name={module.name} />
+          ) : null}
           {module.settings.map((field) => (
             <ModuleField
               key={field.key}

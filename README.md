@@ -80,7 +80,8 @@ Open http://localhost:3000 and:
    endpoint. Validate, Test, Save, then choose a default model.
 2. **Settings › Data connections.** Enable the connections you need and give each what it asks
    for. SEC EDGAR and Market Quotes are on by default; EDGAR needs a contact string, which the SEC
-   requires, and Alpha Vantage and StockFit need an API key.
+   requires, Alpha Vantage and StockFit need an API key, and Robinhood signs in to your own
+   account.
 3. **Settings › General tools.** Optionally add a Tavily key for web search.
 
 Then start a chat and ask your first question, or type `/` to pick a skill.
@@ -88,20 +89,18 @@ Then start a chat and ask your first question, or type `/` to pick a skill.
 Settings, chats and holdings live in `~/.open-finance-agent`; set `OFA_HOME` to move them.
 [docs/usage.md](docs/usage.md) covers every setting in detail.
 
-### Connect Robinhood with your chosen model
+### Connect your Robinhood account
 
-Give a setup-capable agent this request:
+In **Settings › Data connections › Robinhood**, choose **Sign in** and log in on Robinhood's own
+page; the first time, Robinhood asks you to open the account it uses for agents. Then turn the
+connection on and pick its tools. It only reads: quotes, price history, fundamentals and earnings,
+and your portfolio and positions. Tools that place, cancel or change orders are never offered to
+the agent. The sign-in is kept on this machine, and Sign out forgets it.
 
-> Follow [connect-robinhood](setup-skills/connect-robinhood/SKILL.md) to connect my Robinhood
-> account to this checkout. Keep my current model, enable the read tools I need for research,
-> and verify a quote through the actual harness.
-
-To choose a different model, include its provider and model name in the request. This portable
-[Agent Skills](https://agentskills.io/specification) folder also covers other MCP hosts: copy
-`setup-skills/connect-robinhood/` into your agent's documented skill directory, or give it the
-`SKILL.md` and its `references/` folder directly. The setup agent needs configuration access;
-the app's research chat cannot install connections. Each user completes their own Robinhood
-OAuth login. The skill contains no credentials or required model provider.
+The browser must come back to the app at the address it signed in from, so sign in with the app
+open at that address (`localhost`, or the same Tailscale URL). If you connected Robinhood earlier
+through the `mcp-remote` bridge, see [usage › Data connections](docs/usage.md#data-connections) to
+remove it.
 
 ## Under the hood
 
@@ -199,7 +198,7 @@ run are in [evals/README.md](evals/README.md).
 | Area | In this version |
 | :--- | :--- |
 | **Models** | Anthropic (API key, or Claude Pro/Max sign-in, experimental), OpenAI (API key, or ChatGPT sign-in), GitHub Copilot, Google Gemini, xAI, DeepSeek, OpenRouter, OpenCode Zen and Go, any OpenAI-compatible endpoint; about 25 more from pi-ai under More providers, from Mistral and Groq to Bedrock, Vertex AI and Azure |
-| **Data** | SEC EDGAR, Market Quotes, Alpha Vantage, StockFit, any MCP server; Tavily web search as a fallback |
+| **Data** | SEC EDGAR, Market Quotes, Alpha Vantage, StockFit, your Robinhood account (read only), any MCP server, with OAuth sign-in where it asks for one; Tavily web search as a fallback |
 | **Calculator** | Python sandbox with numpy, pandas, scipy and a finance library (DCF, WACC, IRR, risk, options) |
 | **Reports** | HTML documents and slide decks, eight finance templates |
 | **Skills** | Eight bundled research workflows; add your own as a `SKILL.md` |

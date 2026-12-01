@@ -11,6 +11,7 @@ import { sourceRequest } from "@/lib/data/source-snapshot";
 import type { StructuredDetails } from "@/lib/evidence/types";
 import { stableStringify } from "@/lib/text/stable-json";
 import type { FinanceTool, ToolMeta } from "@/lib/tools/contracts";
+import { declaresWrite } from "./annotations";
 import { connect } from "./client";
 import { serverClass } from "./server-class";
 import type { McpInputSchema } from "./types";
@@ -87,7 +88,11 @@ export function resultText(content: ContentBlock[] | undefined): string {
     .join("\n");
 }
 
-/** Every tool a server exposes, filtered by its allowlist, as pi agent tools. */
+/**
+ * Every tool a server exposes, filtered by its allowlist, as pi agent tools. A data connection
+ * only reads, and the harness treats its tools as reads, so a tool that declares a write (an
+ * order, a cancellation, an edited list) is never offered from one, allowlisted or not.
+ */
 export async function mcpServerTools(server: McpServerConfig, options?: McpToolOptions): Promise<FinanceTool[]> {
   const tools = await sourceRequest(
     { source: `mcp:${server.id}`, operation: "list-tools", args: {} },
@@ -96,7 +101,9 @@ export async function mcpServerTools(server: McpServerConfig, options?: McpToolO
       return (await client.listTools()).tools;
     },
   );
+  const readsOnly = serverClass(server) === "data";
   const allowed = tools.filter((tool) =>
+    !(readsOnly && declaresWrite(tool)) &&
     (!server.allowTools?.length || server.allowTools.includes(tool.name)) && (options?.include?.(tool.name) ?? true));
 
   const ttl = server.cacheTtlSeconds ?? 0;

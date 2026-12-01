@@ -101,6 +101,15 @@ only say what the server *is*, which is the one thing the harness cannot infer.
 3. **Test connection** lists the server's tools; tick the ones the agent may call (an empty list
    exposes all of them). Tools arrive as `<serverId>__<toolName>`, with every character outside
    `[A-Za-z0-9_-]` replaced by `_`.
+4. **Sign in, if the server asks.** A remote server that answers 401 and carries no
+   `Authorization` header of yours gets a **Sign in** button: the app finds the server's OAuth
+   metadata, registers itself as a public client (dynamic client registration, PKCE), and the
+   person signs in on the provider's page. Tokens are kept in `mcp-sign-ins/` and refreshed by the
+   MCP SDK (`src/lib/mcp/oauth.ts`, `src/lib/mcp/sign-in.ts`).
+
+A data connection only reads, so a tool whose annotations declare a write (`readOnlyHint: false`
+or `destructiveHint: true`) is never offered from one; Settings shows it greyed out. A tool with
+no annotations is offered, since most data servers send none.
 
 A generic server's results have numbers extracted from text but no structured facts; only a
 [module](#data-connection-or-tool-module) can attach facts.
@@ -195,6 +204,12 @@ function pricesTool(apiKey: string, asOf?: string): FinanceTool<typeof parameter
 The settings page renders itself from `settings`: `secret`, `text`, `toggle`, `select` and
 `multiselect` fields, a Validate button wired to `validate()`, and a Save per card. Every `secret`
 field is masked before config reaches the browser, whatever its key is called.
+
+A module over an official MCP server that signs in with OAuth instead of a key returns that server
+from `signInServer(cfg)`; its card then offers Sign in and Sign out, and `isSignedIn` from
+`src/lib/mcp/oauth.ts` tells `createTools` whether to build anything. `src/lib/providers/robinhood/`
+is the example: a preset like Alpha Vantage's, whose fixed list of read tools is the only thing it
+can ever offer.
 
 `ui.quote(symbol, cfg)` and `ui.searchSymbols(query, cfg)` feed the ticker hover card and the `$`
 autocomplete when present, given the same config as `createTools`; the first enabled module in

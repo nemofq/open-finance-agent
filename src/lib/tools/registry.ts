@@ -8,6 +8,7 @@ import { memoryModule } from "@/lib/memory/tool";
 import { portfolioModule } from "@/lib/portfolio/tool";
 import { pythonModule } from "@/lib/calculator/tool";
 import { quotesModule } from "@/lib/quotes/tool";
+import { robinhoodModule } from "@/lib/providers/robinhood/module";
 import { reportsModule } from "@/lib/reports/tool";
 import { skillsModule } from "@/lib/skills/tool";
 import { scheduledModule } from "@/lib/scheduled/tool";
@@ -28,6 +29,7 @@ export const builtinModules: Module[] = [
   edgarModule,
   alphaVantageModule,
   stockfitModule,
+  robinhoodModule,
   tavilyModule,
   quotesModule,
   pythonModule,
@@ -43,5 +45,14 @@ export const builtinModules: Module[] = [
 
 export function toModuleSummary(module: Module): ModuleSummary {
   const { id, name, kind, description, settings, defaultConfig } = module;
-  return { id, name, kind, description, settings, defaultConfig, hasValidate: typeof module.validate === "function" };
+  return {
+    id,
+    name,
+    kind,
+    description,
+    settings,
+    defaultConfig,
+    hasValidate: typeof module.validate === "function",
+    hasSignIn: typeof module.signInServer === "function",
+  };
 }

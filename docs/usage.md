@@ -131,8 +131,22 @@ the one still missing.
   point-in-time cutoff by filing date, within the history your plan serves: the free plan returns
   a statement's latest fiscal year or four quarters and two years of prices, so a historical
   question further back relies on EDGAR. Same tool allowlist and Cache TTL settings as Alpha Vantage.
+- **Robinhood** (sign in, no key) through Robinhood's official MCP server: your own account's
+  portfolio, positions, orders and results, and its quotes, price history, fundamentals, earnings,
+  options chains and SEC filings. Choose **Sign in** on its card and log in on Robinhood's page;
+  the first time, Robinhood has you open the account it uses for agents. The connection only
+  reads: the tools that place, cancel or change orders, exercise options, edit watchlists or
+  alerts, or read bank and card accounts are never offered, whatever the Tools list says. Tools
+  marked *your account* return personal data, which is kept in the chat's evidence on this
+  machine. Nothing is cached, and none of it is offered on a historical (as-of) turn.
+  If you connected Robinhood before it was built in, through the `mcp-remote` bridge, delete that
+  `robinhood` server under MCP servers once you have signed in here; until then the built-in
+  connection's tools are the ones offered. With the app stopped, the bridge's `mcp-runtime/` and
+  `mcp-auth/` folders in the data folder can be deleted too.
 - **Any MCP server**, added here as a data connection or under General tools as a general tool;
-  see [extending.md](extending.md#mcp-server) for the difference.
+  see [extending.md](extending.md#mcp-server) for the difference. A remote server that asks for
+  an OAuth sign-in shows **Sign in** on its card after **Test connection**. A data connection
+  never offers a tool whose annotations say it changes something.
 
 ## General tools
 
@@ -284,6 +298,8 @@ Everything lives in `~/.open-finance-agent`, or in `OFA_HOME`:
 ```
 config.json                 settings, providers and API keys, mode 0600
 auth.json                   sign-in tokens, mode 0600
+mcp-sign-ins/               MCP server sign-ins (OAuth registration and tokens), one file per
+                            server, mode 0600; Sign out deletes the file
 memory.md                   durable facts the agent keeps across chats
 profile.json                your investor profile; only Settings writes it. A file that cannot be
                             read is renamed profile.json.invalid-<time>, not overwritten

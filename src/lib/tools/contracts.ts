@@ -5,7 +5,7 @@
 import type { AgentTool } from "@earendil-works/pi-agent-core";
 import type { TSchema } from "typebox";
 import type { StoredAttachment } from "@/lib/attachments/types";
-import type { AppConfig, coverageDomains } from "@/lib/config/schema";
+import type { AppConfig, coverageDomains, McpServerConfig } from "@/lib/config/schema";
 import type { EvidenceLedger } from "@/lib/evidence/types";
 import type { Quote, SymbolHit } from "@/lib/tickers/types";
 
@@ -126,6 +126,11 @@ export interface Module {
    */
   extraConfig?(config: AppConfig): Record<string, unknown>;
   validate?(cfg: Record<string, unknown>): Promise<{ ok: boolean; message: string }>;
+  /**
+   * The remote MCP server this module signs in to with OAuth, from its config. Its settings card
+   * then offers Sign in and Sign out, and the tokens are kept apart from config.json.
+   */
+  signInServer?(cfg: Record<string, unknown>): McpServerConfig;
   createTools(cfg: Record<string, unknown>, ctx: ModuleContext): Promise<FinanceTool[]>;
   /**
    * Hooks the ticker hover card and the `$` autocomplete call on an enabled module, with the same
@@ -150,4 +155,6 @@ export interface ModuleSummary {
   defaultConfig: Record<string, unknown>;
   /** The module ships a `validate()` hook, so its card is worth offering a Validate button. */
   hasValidate: boolean;
+  /** The module signs in to a server with OAuth (`signInServer`), so its card offers Sign in. */
+  hasSignIn: boolean;
 }

@@ -156,6 +156,24 @@ describe("mcpServerTools", () => {
   });
 });
 
+describe("tools that declare a write", () => {
+  const readOnly = { annotations: { readOnlyHint: true } };
+  const order = { annotations: { readOnlyHint: false, destructiveHint: false } };
+  const cancel = { annotations: { destructiveHint: true } };
+
+  it("are never offered from a data connection, even when allowlisted", async () => {
+    listTools.mockResolvedValue({ tools: [tool("get_quote", readOnly), tool("place_order", order), tool("cancel_order", cancel), tool("unannotated")] });
+    const tools = await mcpServerTools({ ...server, class: "data", allowTools: ["get_quote", "place_order", "cancel_order", "unannotated"] });
+    expect(tools.map((built) => built.label)).toEqual(["get_quote", "unannotated"]);
+  });
+
+  it("stay with a general server, which the user added for what its tools do", async () => {
+    listTools.mockResolvedValue({ tools: [tool("get_quote", readOnly), tool("place_order", order)] });
+    const tools = await mcpServerTools({ ...server, class: "general" });
+    expect(tools.map((built) => built.label)).toEqual(["get_quote", "place_order"]);
+  });
+});
+
 describe("tool metadata", () => {
   it("treats a server with no class as a general external tool", async () => {
     listTools.mockResolvedValue({ tools: [tool("search")] });
