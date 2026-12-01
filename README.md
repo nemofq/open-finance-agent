@@ -155,7 +155,7 @@ total at 69 or 49.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmark-quality-cost-dark.svg" />
-  <img src="docs/images/benchmark-quality-cost-light.svg" alt="Scatter of total benchmark score against the agent's average cost per run, log scale: Gemini 4 Neon medium 75.1 at $11.37, Claude Fable 5.2 medium 71.4 at $22.37, DeepSeek V4.1 Flash 1017 high 71.1 at $1.21, Gemini 4 Hydrogen medium 69.2 at $6.74, Claude Opus 5.5 medium 68.4 at $7.39, Tencent Hy4 Flash on 67.6 at $0.28, GPT-6.1 Terra medium 67.2 at $0.98, GPT-6.2 Astra medium 63.7 at $6.86, Claude Sonnet 5.5 medium 60.0 at $2.39, Inkling 2 Small medium 59.9 at $0.45, GPT-6 Luna medium 59.3 at $0.07, Claude Haiku 5.5 medium 57.9 at $0.19; a dotted Pareto line joins GPT-6 Luna, Tencent Hy4 Flash, DeepSeek V4.1 Flash 1017 and Gemini 4 Neon" width="100%" />
+  <img src="docs/images/benchmark-quality-cost-light.svg" alt="Scatter of total benchmark score against the agent's average cost per run, log scale: Gemini 4 Neon medium 75.1 at $11.37, Claude Fable 5.2 medium 71.4 at $22.37, DeepSeek V4.1 Flash 1017 high 71.1 at $1.21, Gemini 4 Hydrogen medium 69.2 at $6.74, Claude Opus 5.5 medium 68.4 at $7.39, Tencent Hy4 Flash on 67.6 at $0.28, GPT-6.1 Terra medium 67.2 at $0.98, GPT-6.2 Astra medium 63.7 at $6.86, Claude Sonnet 5.5 medium 60.0 at $2.39, Inkling 2 Small medium 59.9 at $0.45, GPT-6 Luna medium 59.3 at $0.07, Claude Haiku 5.5 medium 57.9 at $0.19, Inkling 2 Mini medium 53.4 at $0.16; a dotted Pareto line joins GPT-6 Luna, Tencent Hy4 Flash, DeepSeek V4.1 Flash 1017 and Gemini 4 Neon" width="100%" />
 </picture>
 
 | Model (avg@3) | Thinking effort | Total (/100) ↑ | Integrity (/40) ↑ | Judged (/60) ↑ | Avg. cost (run) ↓ | Avg. run time | Avg. output tokens (run) | Avg. tool calls (run) |
@@ -172,6 +172,7 @@ total at 69 or 49.
 | Inkling 2 Small | Medium | 59.9 | 25.4 | 36.3 | $0.45 | 408 s | 68,769 | 185 |
 | GPT-6 Luna | Medium | 59.3 | 26.6 | 32.8 | $0.07 | 511 s | 21,553 | 154 |
 | Claude Haiku 5.5 | Medium | 57.9 <sub>−0.1 capped</sub> | 26.8 | 31.3 | $0.19 | 577 s | 118,401 | 148 |
+| Inkling 2 Mini | Medium | 53.4 <sub>−0.7 capped</sub> | 24.7 | 29.4 | $0.16 | 673 s | 101,134 | 192 |
 
 ↑ higher is better, ↓ lower is better. (run) is one run of the twelve tasks. Benchmark version 2;
 every answer judged by GPT-6.2 Sol at medium thinking, judge prompt v10, three grades per answer;
@@ -182,8 +183,9 @@ task's critical rubric item is capped at 49, one that misses it at 69. In the ch
 Pareto line joins the rows no other row beats on both cost and Total.
 
 Every row was run with no model-specific handling and judged by the same model. The GPT rows ran on
-pi 1.6.1, the model library's release that changed how GPT models are called; the others ran on
-1.6.0, whose requests to them 1.6.1 leaves the same in substance, so rows are directly comparable.
+pi 1.6.1, the model library's release that changed how GPT models are called, and Inkling 2 Mini on
+1.7.0; the others ran on 1.6.0, whose requests to them the later releases leave the same in
+substance, so rows are directly comparable.
 Agents think at medium unless the model has no medium level: DeepSeek V4.1 Flash 1017 ran at High,
 and Tencent Hy4 Flash, which has no levels, with thinking on. Every run completed except one of
 Inkling 2 Small's 36, which ended without an answer and counts as zero in its Total.

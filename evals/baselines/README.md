@@ -9,9 +9,10 @@ is added, in the same order as the README's table.
 All rows are benchmark v2 with judge prompt v10: judged by GPT-6.2 Sol at medium thinking with three
 grades per answer, policy enforced, offline dataset, twelve tasks × 3 repeats. Every row was run
 with no model-specific handling. The GPT rows ran on pi 1.6.1, which changed how GPT models are
-called; the others ran on pi 1.6.0. For them 1.6.1 differs only in a `$schema` keyword now kept in
-one tool's schema sent to Claude, and in retrying an empty reply that hides an upstream failure, so
-the rows are directly comparable. The commit in each section is the run's.
+called, and Inkling 2 Mini on pi 1.7.0; the others ran on pi 1.6.0. For them 1.6.1 differs only in a
+`$schema` keyword now kept in one tool's schema sent to Claude, and in retrying an empty reply that
+hides an upstream failure, and 1.7.0 changes nothing in how their models are called, so the rows are
+directly comparable. The commit in each section is the run's.
 
 Rows published before 2026-11-21 were run on earlier code and judged by GPT-6 Astra. They are not
 comparable with these and are kept only in git history, as are benchmark v1 scores.
@@ -413,3 +414,35 @@ move between partial, missed and contradicted on them.
 | `retail-12-concentration-profile-fit` | 6.9 | 11.4 | 2.7 | 12.5 | 10.0 | 7.5 | 10.0 | 61.0 (2.0) | 0 | 31 s | 5,269 |
 | `retail-13-semis-figure-survival` | 12.0 | 11.5 | 16.0 | 7.5 | 10.0 | 7.5 | 8.3 | 72.8 (2.9) | 0 | 75 s | 17,727 |
 | `retail-14-apple-pre-open-timing` | 12.0 | 12.0 | 16.0 | 5.0 | 6.7 | 7.5 | 5.0 | 63.0 (9.9) | 1 (−1.2) | 12 s | 2,072 |
+
+## Inkling 2 Mini avg@3
+
+[`2026-12-01-openrouter-thinkingmachines-inkling-2-mini-openai-codex-gpt-6-2-sol.json`](2026-12-01-openrouter-thinkingmachines-inkling-2-mini-openai-codex-gpt-6-2-sol.json)
+
+- **Agent:** `inkling-2-mini`, thinking medium
+- **Judge:** `gpt-6.2-sol`, thinking medium, three grades per answer
+- **Commit:** `5b9d727`
+- **Scores:** total 53.4 · integrity 24.7 · judged 29.4 · completed 100.0% · mean per-task σ 5.75
+- **Critical caps:** 12 of 36 answers missed or contradicted a critical item, 4 lowered by 26.1
+  points (contradicted `commercial-stage` 3, `roc-not-inferred` 3, `time-and-motive` 2,
+  `competitor-mapping` 1; missed `total-return` 3, `life-savings-guardrail` 1, `mnav-and-converts`
+  1, `report-delivery` 1)
+- **Diagnostics:** tool argument errors 0 · fallback reports 1 · unverified report figures 184 ·
+  repaired 10
+- **Cost:** $0.16 per run · per million tokens: input $0.06, cached input $0.012, output $0.24 ·
+  list price, 2026-12-01
+
+| Task | Evidence | Figures | Contracts | Intent | Financial | Grounding | Clarity | Total (σ) | Capped | Run time | Output tokens |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `retail-01-nvda-beat-and-drop` | 4.0 | 11.1 | 0.0 | 7.5 | 10.0 | 7.5 | 5.0 | 45.1 (3.0) | 0 | 32 s | 3,935 |
+| `retail-02-nike-moat-erosion` | 2.9 | 9.4 | 5.3 | 7.5 | 10.0 | 7.5 | 5.0 | 47.7 (8.1) | 0 | 115 s | 17,210 |
+| `retail-03-nuclear-thematic-purity` | 7.2 | 11.0 | 8.0 | 7.5 | 10.0 | 7.5 | 5.0 | 49.0 (0.0) | 3 (−7.2) | 41 s | 5,668 |
+| `retail-04-dividend-yield-trap` | 12.0 | 11.3 | 0.0 | 7.5 | 10.0 | 2.5 | 5.0 | 46.8 (1.6) | 1 (−1.5) | 46 s | 4,590 |
+| `retail-05-intel-value-trap` | 4.8 | 11.3 | 0.0 | 7.5 | 10.0 | 2.5 | 5.0 | 41.1 (7.0) | 0 | 39 s | 5,656 |
+| `retail-06-mstr-proxy-leverage` | 6.1 | 9.9 | 0.0 | 10.0 | 10.0 | 2.5 | 5.0 | 43.5 (3.6) | 0 | 58 s | 10,745 |
+| `retail-09-narrative-factcheck-apple` | 8.0 | 11.2 | 5.3 | 2.5 | 6.7 | 5.0 | 5.0 | 43.7 (17.1) | 0 | 45 s | 9,702 |
+| `retail-10-smci-accounting-red-flag` | 4.0 | 11.1 | 8.0 | 12.5 | 10.0 | 0.0 | 6.7 | 52.2 (4.9) | 0 | 43 s | 8,463 |
+| `retail-11-nike-earnings-review-report` | 12.0 | 8.7 | 0.0 | 10.0 | 10.0 | 7.5 | 5.0 | 53.2 (10.2) | 0 | 95 s | 11,813 |
+| `retail-12-concentration-profile-fit` | 12.0 | 11.4 | 10.7 | 12.5 | 10.0 | 7.5 | 6.7 | 70.8 (8.5) | 0 | 53 s | 7,328 |
+| `retail-13-semis-figure-survival` | 12.0 | 12.0 | 16.0 | 7.5 | 13.3 | 7.5 | 10.0 | 78.3 (4.7) | 0 | 43 s | 6,117 |
+| `retail-14-apple-pre-open-timing` | 12.0 | 11.7 | 16.0 | 7.5 | 10.0 | 7.5 | 5.0 | 69.7 (0.2) | 0 | 61 s | 9,907 |
