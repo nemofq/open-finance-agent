@@ -5,11 +5,12 @@
  * tokens are kept here and refreshed by the SDK. `sign-in.ts` runs the browser flow; `client.ts`
  * hands a stored sign-in to every connection.
  *
- * One owner-only file per server under `mcp-sign-ins/`, named by the server id and a hash of its URL,
- * so a changed URL is a different sign-in and a token is never sent to another server.
+ * One owner-only file per server under `mcp-sign-ins/`, named by the server id and its endpoint
+ * (host and path), so a server at another address is a different sign-in and a token is never sent
+ * to another server. The endpoint leaves out the query and any credentials in the URL: a key some
+ * servers take there (Alpha Vantage's) never reaches a file name or a sign-in file.
  */
 
-import { createHash } from "node:crypto";
 import { readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import type { OAuthClientProvider, OAuthDiscoveryState } from "@modelcontextprotocol/sdk/client/auth.js";
@@ -23,7 +24,8 @@ export type SignInServer = Pick<McpServerConfig, "id" | "name" | "transport" | "
 
 /** One server's sign-in as stored: its client registration, tokens and discovered endpoints. */
 export interface StoredSignIn {
-  serverUrl: string;
+  /** The server's host and path (`endpointOf`), never its query or credentials. */
+  endpoint: string;
   /** The redirect URI the client was registered with; a different one needs a new registration. */
   redirectUrl: string;
   client?: OAuthClientInformationMixed;
@@ -48,18 +50,31 @@ export function canSignIn(server: SignInServer): server is SignInServer & { url:
   return server.transport === "http" && typeof server.url === "string" && server.url.length > 0;
 }
 
+/** Where a server lives, without the query or user info a URL may carry a key in. */
+export function endpointOf(url: string): string {
+  try {
+    const parsed = new URL(url);
+    return `${parsed.protocol}//${parsed.host}${parsed.pathname}`;
+  } catch {
+    return url.replace(/[?#].*$/, "").replace(/\/\/[^/@]*@/, "//");
+  }
+}
+
+function fileSafe(text: string, max: number): string {
+  return text.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, max);
+}
+
 function signInFile(server: SignInServer & { url: string }): string {
-  const safeId = server.id.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 64);
-  const urlHash = createHash("sha256").update(server.url).digest("hex").slice(0, 12);
-  return path.join(mcpAuthDir(), `${safeId}-${urlHash}.json`);
+  const endpoint = endpointOf(server.url).replace(/^[a-z]+:\/\//i, "");
+  return path.join(mcpAuthDir(), `${fileSafe(server.id, 64)}-${fileSafe(endpoint, 120)}.json`);
 }
 
 export function readSignIn(server: SignInServer): StoredSignIn | undefined {
   if (!canSignIn(server)) return undefined;
   try {
     const stored = JSON.parse(readFileSync(signInFile(server), "utf8")) as StoredSignIn;
-    // A file written for another URL is never read back, even if the names collide.
-    return stored.serverUrl === server.url ? stored : undefined;
+    // A file written for another server is never read back, even if the names collide.
+    return stored.endpoint === endpointOf(server.url) ? stored : undefined;
   } catch (err) {
     if (isMissingFile(err) || err instanceof SyntaxError) return undefined;
     throw err;
@@ -125,7 +140,7 @@ export class McpSignInProvider implements OAuthClientProvider {
   }
 
   private stored(): StoredSignIn {
-    return readSignIn(this.server) ?? { serverUrl: this.server.url, redirectUrl: this.redirect };
+    return readSignIn(this.server) ?? { endpoint: endpointOf(this.server.url), redirectUrl: this.redirect };
   }
 
   private async update(change: (stored: StoredSignIn) => StoredSignIn): Promise<void> {
