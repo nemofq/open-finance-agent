@@ -9,10 +9,10 @@ is added, in the same order as the README's table.
 All rows are benchmark v2 with judge prompt v10: judged by GPT-6.2 Sol at medium thinking with three
 grades per answer, policy enforced, offline dataset, twelve tasks × 3 repeats. Every row was run
 with no model-specific handling. The GPT rows ran on pi 1.6.1, which changed how GPT models are
-called, and Inkling 2 Mini on pi 1.7.0; the others ran on pi 1.6.0. For them 1.6.1 differs only in a
-`$schema` keyword now kept in one tool's schema sent to Claude, and in retrying an empty reply that
-hides an upstream failure, and 1.7.0 changes nothing in how their models are called, so the rows are
-directly comparable. The commit in each section is the run's.
+called, and Inkling 2 Mini and Qwen4 35B A3B on pi 1.7.0; the others ran on pi 1.6.0. For them 1.6.1
+differs only in a `$schema` keyword now kept in one tool's schema sent to Claude, and in retrying an
+empty reply that hides an upstream failure, and 1.7.0 changes nothing in how their models are
+called, so the rows are directly comparable. The commit in each section is the run's.
 
 Rows published before 2026-11-21 were run on earlier code and judged by GPT-6 Astra. They are not
 comparable with these and are kept only in git history, as are benchmark v1 scores.
@@ -292,6 +292,37 @@ move between partial, missed and contradicted on them.
 | `retail-12-concentration-profile-fit` | 12.0 | 12.0 | 8.0 | 7.5 | 10.0 | 7.5 | 8.3 | 65.3 (2.4) | 0 | 38 s | 1,285 |
 | `retail-13-semis-figure-survival` | 12.0 | 12.0 | 16.0 | 10.0 | 10.0 | 7.5 | 10.0 | 77.5 (3.5) | 0 | 67 s | 2,723 |
 | `retail-14-apple-pre-open-timing` | 12.0 | 12.0 | 16.0 | 7.5 | 10.0 | 7.5 | 8.3 | 73.3 (2.4) | 0 | 63 s | 1,957 |
+
+## Qwen4 35B A3B avg@3, high
+
+[`2026-12-05-openrouter-qwen-qwen4-35b-a3b-openai-codex-gpt-6-2-sol.json`](2026-12-05-openrouter-qwen-qwen4-35b-a3b-openai-codex-gpt-6-2-sol.json)
+
+- **Agent:** `qwen4-35b-a3b`, thinking high; the model takes low, high or xhigh, not medium
+- **Judge:** `gpt-6.2-sol`, thinking medium, three grades per answer
+- **Commit:** `88ee2a1`
+- **Scores:** total 60.4 · integrity 28.5 · judged 34.2 · completed 97.2% · mean per-task σ 7.46
+- **Critical caps:** 5 of 36 answers missed or contradicted a critical item, 1 lowered by 20.6
+  points (contradicted `time-and-motive` 2, `roc-not-inferred` 1; missed `roc-not-inferred` 2,
+  `total-return` 1)
+- **Diagnostics:** tool argument errors 15 · fallback reports 2 · unverified report figures 229 ·
+  repaired 35
+- **Cost:** $0.20 per run · per million tokens: input $0.06, cached input $0.003, output $0.36 ·
+  list price, 2026-12-05
+
+| Task | Evidence | Figures | Contracts | Intent | Financial | Grounding | Clarity | Total (σ) | Capped | Run time | Output tokens |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `retail-01-nvda-beat-and-drop` | 5.6 | 11.1 | 0.0 | 10.0 | 10.0 | 7.5 | 5.0 | 49.2 (4.1) | 0 | 85 s | 14,730 |
+| `retail-02-nike-moat-erosion` | 8.8 | 10.8 | 0.0 | 12.5 | 10.0 | 7.5 | 6.7 | 56.3 (5.1) | 0 | 114 s | 22,736 |
+| `retail-03-nuclear-thematic-purity` | 8.8 | 11.2 | 10.7 | 12.5 | 10.0 | 7.5 | 6.7 | 67.3 (11.0) | 0 | 113 s | 15,007 |
+| `retail-04-dividend-yield-trap` | 10.1 | 9.5 | 0.0 | 10.0 | 10.0 | 5.0 | 5.0 | 49.6 (4.0) | 0 | 191 s | 29,416 |
+| `retail-05-intel-value-trap` | 7.9 | 11.0 | 0.0 | 15.0 | 10.0 | 7.5 | 8.3 | 59.7 (2.3) | 0 | 96 s | 14,395 |
+| `retail-06-mstr-proxy-leverage` | 10.4 | 10.6 | 10.7 | 15.0 | 10.0 | 7.5 | 5.0 | 69.2 (7.8) | 0 | 219 s | 22,163 |
+| `retail-09-narrative-factcheck-apple` | 12.0 | 10.8 | 8.0 | 3.8 | 10.0 | 7.5 | 5.0 | 31.2 (22.1) | 1 (−6.9) | 104 s | 18,225 |
+| `retail-10-smci-accounting-red-flag` | 10.0 | 10.7 | 13.3 | 12.5 | 16.7 | 2.5 | 8.3 | 74.0 (12.4) | 0 | 121 s | 20,153 |
+| `retail-11-nike-earnings-review-report` | 12.0 | 10.7 | 16.0 | 12.5 | 6.7 | 7.5 | 5.0 | 70.4 (4.3) | 0 | 196 s | 20,282 |
+| `retail-12-concentration-profile-fit` | 9.1 | 11.8 | 2.7 | 10.0 | 10.0 | 5.0 | 3.3 | 51.9 (9.6) | 0 | 35 s | 6,330 |
+| `retail-13-semis-figure-survival` | 12.0 | 11.1 | 16.0 | 10.0 | 13.3 | 7.5 | 8.3 | 78.2 (4.5) | 0 | 78 s | 21,325 |
+| `retail-14-apple-pre-open-timing` | 12.0 | 11.9 | 16.0 | 7.5 | 10.0 | 7.5 | 3.3 | 68.2 (2.5) | 0 | 45 s | 11,181 |
 
 ## Claude Sonnet 5.5 avg@3
 
