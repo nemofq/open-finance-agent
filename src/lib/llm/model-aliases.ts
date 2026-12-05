@@ -164,6 +164,22 @@ export const modelAliases: readonly ModelAlias[] = [
   { type: "qwen-token-plan", from: "qwen4-max-preview", name: "Qwen4 Max Preview", pricing: { input: 0, output: 0 }, to: "qwen4-max" },
   { type: "qwen-token-plan-cn", from: "qwen4-max-preview", name: "Qwen4 Max Preview", pricing: { input: 0, output: 0 }, to: "qwen4-max" },
   { type: "qwen-token-plan-individual", from: "qwen4-max-preview", name: "Qwen4 Max Preview", pricing: { input: 0, output: 0 }, to: "qwen4-max" },
+  // pi-ai 1.7.0 → 1.8.0. Retired without a successor: anthropic claude-sonnet-4-5 and
+  // claude-sonnet-4-5-20250929 (Sonnet 4.6 is a new generation); baseten
+  // deepseek-ai/DeepSeek-V4-Flash-0731, DeepSeek-V4.1-Flash and DeepSeek-V4.1-Flash-Fast,
+  // nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B, openai/gpt-oss-120b and zai-org/GLM-5.2-Fast (GLM 5.4
+  // is a new generation and has no fast tier); google-vertex gemini-2.5-flash, gemini-2.5-flash-lite
+  // and gemini-2.5-pro; the 28 huggingface ids the upgrade removed (no same-family, same-tier id took
+  // their place; `scripts/pi-catalog-diff.mjs 1.7.0` lists them); mistral glm-5-2 and zai-glm-5-2;
+  // nvidia google/gemma-3-12b-it, google/gemma-3-4b-it and nvidia/cosmos-reason2-8b; opencode
+  // beam-free (no Beam is left there); opencode and opencode-go kimi-k2.7-code (K3 is a new
+  // generation); opencode-go hungerg-free and hy4-flash-free (hy4-flash is the paid tier); together
+  // Prism-ML/Ternary-Bonsai-27B; vercel-ai-gateway google/gemini-2.5-flash-batch and
+  // gemini-2.5-pro-batch; and zai-coding-cn glm-4.6v and glm-5.3-highspeed.
+  { type: "opencode-go", from: "beam-free", name: "Beam Free", pricing: { input: 0, output: 0 }, to: "beam-contributor" },
+  { type: "opencode-go", from: "step-5-preview", name: "Step 5 Preview", pricing: { input: 1, output: 2.7 }, to: "step-5" },
+  { type: "vercel-ai-gateway", from: "recursive/flint-v1.0", name: "Flint", pricing: { input: 0, output: 0 }, to: "recursive/flint-v1.1" },
+  { type: "vercel-ai-gateway", from: "reflection/beam-free", name: "Beam 1.0 (Free)", pricing: { input: 0, output: 0 }, to: "reflection/beam-contributor" },
 ];
 
 export function modelAlias(type: LlmProviderType, id: string): ModelAlias | undefined {

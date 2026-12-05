@@ -14,3 +14,7 @@ overrides:
   # ts-morph (dev only, through shadcn) pins minimatch ^10 (GHSA-g3hv-75wg-m249). 11.0.5 also
   # holds the follow-up hardening of the same **/.. and brace-expansion paths.
   'minimatch@>=7.0.0 <11.0.1': ^11.0.5
+# yahoo-finance2 ships agent skills and asks to install them; this repo keeps its own.
+permissions:
+  yahoo-finance2:
+    skills: false
