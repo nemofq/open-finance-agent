@@ -34,6 +34,9 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     "/api/attachments": ["./src/**/*.test.ts", "./src/**/*.test.tsx"],
   },
+  // Upgrades here happen when asked for, so `next dev` neither prints upgrade reminders nor writes
+  // its upgrade block into AGENTS.md.
+  experimental: { agentUpgrade: false },
 };
 
 export default nextConfig;

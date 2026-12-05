@@ -203,7 +203,7 @@ const gpt = () => catalogModel(openaiProvider().getModels(), "gpt-5.4");
 const gemini: LlmProviderConfig = { id: "google", type: "google", name: "Google Gemini", apiKey: "g-key", auth: "api_key" };
 const geminiModel = () => catalogModel(googleProvider().getModels(), "gemini-2.5-flash");
 const vertex: LlmProviderConfig = { id: "google-vertex", type: "google-vertex", name: "Vertex", apiKey: "vx-key", method: "api-key" };
-const vertexModel = () => catalogModel(googleVertexProvider().getModels(), "gemini-2.5-flash");
+const vertexModel = () => catalogModel(googleVertexProvider().getModels(), "gemini-3.5-flash");
 
 /** A signed-in instance, which no per-request setting reaches: only the explicit option can. */
 function storeCredential(providerId: string, expires: number): void {
