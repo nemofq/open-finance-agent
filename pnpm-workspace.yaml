@@ -11,9 +11,12 @@ overrides:
   # Security overrides; drop each once its parent ships a patched range.
   # exceljs 4.4.0 pins uuid ^8.3.0 (GHSA-w5hq-g745-h8pq). It only calls v4(), so 11's API is unchanged for it.
   'exceljs>uuid': ^11.1.1
-  # ts-morph (dev only, through shadcn) pins minimatch ^10 (GHSA-g3hv-75wg-m249). 11.0.5 also
-  # holds the follow-up hardening of the same **/.. and brace-expansion paths.
-  'minimatch@>=7.0.0 <11.0.1': ^11.0.5
+  # exceljs 4.4.0 pulls glob 7 through archiver (GHSA-c6wh-w8c3-cv3g, no 7.x backport).
+  # archiver-utils only loads it and calls glob.sync, which 14 keeps.
+  'glob@<14.0.6': ^14.0.6
+  # exceljs 4.4.0 pins unzipper ^0.10.11 (GHSA-2756-j7rr-9464, zip slip in Extract). It only
+  # calls Parse({ forceStream: true }), unchanged in 0.12, which also drops fstream and rimraf.
+  'exceljs>unzipper': ^0.12.5
 # yahoo-finance2 ships agent skills and asks to install them; this repo keeps its own.
 permissions:
   yahoo-finance2:
