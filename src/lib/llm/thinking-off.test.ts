@@ -19,8 +19,10 @@ async function offRequest(model: Model<Api>): Promise<Record<string, unknown>> {
     env: { AWS_REGION: "us-east-1", AWS_ACCESS_KEY_ID: "id", AWS_SECRET_ACCESS_KEY: "secret",
       GOOGLE_CLOUD_PROJECT: "project", GOOGLE_CLOUD_LOCATION: "us-central1", AZURE_OPENAI_BASE_URL: "https://example.openai.azure.com/openai/v1",
       CLOUDFLARE_ACCOUNT_ID: "account", CLOUDFLARE_GATEWAY_ID: "gateway" },
-    // pi's Google APIs refuse a custom fetch; the payload hook throws before any of them sends.
-    ...(model.api.startsWith("google") ? {} : { fetch: async () => { throw new Error("no network in tests"); } }),
+    // pi's Google and Bedrock APIs refuse a custom fetch; the payload hook throws before any of them sends.
+    ...(model.api.startsWith("google") || model.api.startsWith("bedrock") ? {} : { fetch: async () => { throw new Error("no network in tests"); } }),
+    // The AI Ultra plan's API builds nothing without the sign-in's header.
+    ...(model.api === "google-interactions" ? { headers: { Authorization: "Bearer token" } } : {}),
     onPayload: (built) => {
       payload = built as Record<string, unknown>;
       throw new Error("captured");
@@ -54,6 +56,8 @@ function offIn(request: Record<string, unknown>): string {
   const effort = marker ?? bedrockEffort ?? field(request.reasoning, "effort") ?? request.reasoning_effort ?? request.reasoningEffort ??
     field(request.output_config, "effort") ?? (typeof request.thinking === "string" ? request.thinking : undefined);
   if (typeof effort === "string") return `"${effort}"`;
+  const interactionsLevel = field(request.generation_config, "thinking_level");
+  if (typeof interactionsLevel === "string") return interactionsLevel;
   const gemini = field(request.config, "thinkingConfig") as Json;
   if (typeof gemini?.thinkingLevel === "string") return gemini.thinkingLevel.toLowerCase();
   const disabled = field(request.thinking, "type") === "disabled" || request.enable_thinking === false ||
@@ -84,7 +88,7 @@ describe("what a hosted model's request carries at thinking Off", () => {
     }
     expect(mismatches).toEqual([]);
     expect([...apis]).toEqual(expect.arrayContaining(["anthropic-messages", "azure-openai-responses", "bedrock-converse-stream",
-      "google-generative-ai", "google-vertex", "mistral-conversations", "openai-codex-responses", "openai-completions", "openai-responses"]));
+      "google-generative-ai", "google-interactions", "google-vertex", "mistral-conversations", "openai-codex-responses", "openai-completions", "openai-responses"]));
   }, 60_000);
 
   it("names the effort the Responses APIs send, and nothing for a model that cannot turn thinking off", () => {

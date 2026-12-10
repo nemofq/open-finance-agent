@@ -38,7 +38,8 @@ const providerIdSchema = z.string().regex(/^[a-z0-9][a-z0-9-]{0,63}$/, "must be 
 const piBuiltinProviders = {
   "amazon-bedrock": true, "ant-ling": true, anthropic: true, azure: true,
   baseten: true, cerebras: true, "cloudflare-ai-gateway": true, "cloudflare-workers-ai": true,
-  deepseek: true, fireworks: true, "github-copilot": true, google: true, "google-vertex": true,
+  deepseek: true, fireworks: true, "github-copilot": true, google: true, "google-ai-ultra": true,
+  "google-vertex": true,
   groq: true, huggingface: true, "kimi-coding": true, meta: true, minimax: true, "minimax-cn": true,
   mistral: true, moonshotai: true, "moonshotai-cn": true, nvidia: true, openai: true,
   "openai-codex": true, opencode: true, "opencode-go": true, openrouter: true,

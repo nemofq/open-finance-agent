@@ -180,6 +180,15 @@ export const modelAliases: readonly ModelAlias[] = [
   { type: "opencode-go", from: "step-5-preview", name: "Step 5 Preview", pricing: { input: 1, output: 2.7 }, to: "step-5" },
   { type: "vercel-ai-gateway", from: "recursive/flint-v1.0", name: "Flint", pricing: { input: 0, output: 0 }, to: "recursive/flint-v1.1" },
   { type: "vercel-ai-gateway", from: "reflection/beam-free", name: "Beam 1.0 (Free)", pricing: { input: 0, output: 0 }, to: "reflection/beam-contributor" },
+  // pi-ai 1.8.0 → 1.9.0. Retired without a successor: opencode claude-sonnet-4-5 (Sonnet 4.6 is a
+  // new generation); opencode-go hy3 (Hy4 is a new generation); qwen-token-plan and
+  // qwen-token-plan-cn MiniMax-M2.5 (no MiniMax is left there); and together
+  // reflection/Beam-1.0-501B-A23B (no Beam is left there).
+  { type: "opencode-go", from: "hy4-preview", name: "Hy4 preview", pricing: { input: 0.834, output: 2.501 }, to: "hy4" },
+  { type: "qwen-token-plan", from: "glm-5", name: "GLM-5", pricing: { input: 0, output: 0 }, to: "glm-5.3" },
+  { type: "qwen-token-plan", from: "kimi-k2.5", name: "Kimi K2.5", pricing: { input: 0, output: 0 }, to: "kimi-k2.6" },
+  { type: "qwen-token-plan-cn", from: "glm-5", name: "GLM-5", pricing: { input: 0, output: 0 }, to: "glm-5.3" },
+  { type: "qwen-token-plan-cn", from: "kimi-k2.5", name: "Kimi K2.5", pricing: { input: 0, output: 0 }, to: "kimi-k2.6" },
 ];
 
 export function modelAlias(type: LlmProviderType, id: string): ModelAlias | undefined {
