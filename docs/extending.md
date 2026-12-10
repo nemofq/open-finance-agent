@@ -387,7 +387,8 @@ new `src/lib/llm/providers/<type>.ts` with `src/lib/llm/providers/index.ts`; som
 
 1. **Add the table row.** A dialog row that should read differently from its type, as
    "Claude (Pro/Max)" does, gets an entry in `entryOverrides` in `src/lib/llm/catalog.ts`.
-2. **A type pi-ai already implements** is two edits (every pi provider is in but Radius and
+2. **A type pi-ai already implements** is two edits (every pi provider is in but Radius, the
+   Google AI Ultra plan, whose sign-in needs a Google OAuth client of the app's own, and
    TypeSafe, which serves only a classifier model; a pi-ai upgrade that adds one fails the
    typecheck of `piBuiltinProviders` in `schema.ts`): the table row, with `multiple: false` and the
    type's pi provider id as its key, and its pi factory in `piProviders` in

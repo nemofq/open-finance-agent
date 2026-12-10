@@ -6,7 +6,7 @@ import { type Api, type ChatTemplateKwargValue, clampThinkingLevel, type Model }
  * where Anthropic manages the effort), a switch that turns thinking off (`disabled`), the lowest
  * level a Gemini model accepts, or nothing at all (`not sent`).
  *
- * This follows pi-ai 1.7's request builders, deciding as they do by API and model fields, and by a
+ * This follows pi-ai 1.9's request builders, deciding as they do by API and model fields, and by a
  * model's id only where pi does (Gemini's level or budget control, Bedrock's model family);
  * `thinking-off.test.ts` checks it
  * against the request pi builds for every model in its catalogs, so a pi upgrade that changes one
@@ -35,6 +35,15 @@ export function hostedOff(model: Model<Api>): string {
       // drives it by budget, which Off sets to zero.
       const floor = clampThinkingLevel(model, "off");
       if (floor === "off" || !usesGoogleThinkingLevel(model.id)) return "disabled";
+      const value = model.thinkingLevelMap?.[floor];
+      return value ? `${floor} → "${value}"` : floor;
+    }
+    case "google-interactions": {
+      // The Google AI Ultra plan's API, which the app does not offer but pi's catalog lists. It
+      // has no switch for thinking: Off is the lowest level the model accepts, and nothing where
+      // the catalog lets a model go without.
+      const floor = clampThinkingLevel(model, "off");
+      if (floor === "off") return "not sent";
       const value = model.thinkingLevelMap?.[floor];
       return value ? `${floor} → "${value}"` : floor;
     }
