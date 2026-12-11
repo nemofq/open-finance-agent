@@ -66,7 +66,7 @@ jobs:
           python -m unittest discover -s sandbox/tests -v
 
       - name: Sandbox conformance suite (Deno + Pyodide)
-        run: npx vitest run src/lib/sandbox src/lib/calculator
+        run: pnpm exec vitest run src/lib/sandbox src/lib/calculator
         env:
           OFA_SANDBOX_TESTS: "1"
 
@@ -80,4 +80,4 @@ jobs:
           New-Item -ItemType Directory -Force -Path $home2 | Out-Null
           $env:OFA_HOME = $home2
           $env:OFA_SANDBOX_TESTS = "1"
-          npx vitest run src/lib/sandbox/conformance.test.ts
+          pnpm exec vitest run src/lib/sandbox/conformance.test.ts
