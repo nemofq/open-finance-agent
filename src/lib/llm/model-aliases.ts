@@ -192,10 +192,9 @@ export const modelAliases: readonly ModelAlias[] = [
   // generation) and kimi-k3 (no Kimi is left there); huggingface deepseek-ai/DeepSeek-R1-0528 and
   // DeepSeek-V3-0324, google/gemma-3-4b-it, meta-llama/Llama-3.2-3B-Instruct and
   // Llama-4-Scout-17B-16E-Instruct, and Qwen/Qwen2.5-Coder-32B-Instruct and Qwen2.5-VL-72B-Instruct;
-  // and opencode tinsel-alpha-free.
+  // and opencode flint-40b-free and tinsel-alpha-free.
   { type: "github-copilot", from: "claude-fable-5", name: "Claude Fable 5", pricing: { input: 10, output: 50 }, to: "claude-fable-5.1" },
   { type: "github-copilot", from: "grok-4.6", name: "Grok 4.6", pricing: { input: 2, output: 6 }, to: "grok-4.7" },
-  { type: "opencode", from: "flint-40b-free", name: "Flint 40B Free", pricing: { input: 0, output: 0 }, to: "flint-v1.1-free" },
 ];
 
 export function modelAlias(type: LlmProviderType, id: string): ModelAlias | undefined {
