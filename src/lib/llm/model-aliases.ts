@@ -67,9 +67,6 @@ export const modelAliases: readonly ModelAlias[] = [
   { type: "baseten", from: "zai-org/GLM-5", name: "GLM 5", pricing: { input: 0.95, output: 3.15 }, to: "zai-org/GLM-5.3" },
   { type: "baseten", from: "zai-org/GLM-5.1", name: "GLM 5.1", pricing: { input: 1.3, output: 4.3 }, to: "zai-org/GLM-5.3" },
   { type: "github-copilot", from: "claude-opus-4.7", name: "Claude Opus 4.7", pricing: { input: 5, output: 25 }, to: "claude-opus-4.8" },
-  { type: "github-copilot", from: "gemini-3.5-flash", name: "Gemini 3.5 Flash", pricing: { input: 1.5, output: 9 }, to: "gemini-3.8-flash" },
-  { type: "github-copilot", from: "gemini-3.6-flash", name: "Gemini 3.6 Flash", pricing: { input: 0.75, output: 3.75 }, to: "gemini-3.8-flash" },
-  { type: "github-copilot", from: "gemini-3.7-flash", name: "Gemini 3.7 Flash", pricing: { input: 0.75, output: 3.75 }, to: "gemini-3.8-flash" },
   { type: "github-copilot", from: "mai-code-1-flash-picker", name: "MAI-Code-1-Flash", pricing: { input: 0.75, output: 4.5 }, to: "mai-code-1.1-flash" },
   { type: "opencode", from: "deepseek-v4-flash-vision-exp", name: "DeepSeek V4 Flash Vision Exp", pricing: { input: 0.14, output: 0.28 }, to: "deepseek-v4.1-flash" },
   { type: "together", from: "deepseek-ai/DeepSeek-V4-Flash-0731", name: "DeepSeek V4 Flash 0731", pricing: { input: 0.14, output: 0.28 }, to: "deepseek-ai/DeepSeek-V4.1-Flash" },
@@ -189,6 +186,16 @@ export const modelAliases: readonly ModelAlias[] = [
   { type: "qwen-token-plan", from: "kimi-k2.5", name: "Kimi K2.5", pricing: { input: 0, output: 0 }, to: "kimi-k2.6" },
   { type: "qwen-token-plan-cn", from: "glm-5", name: "GLM-5", pricing: { input: 0, output: 0 }, to: "glm-5.3" },
   { type: "qwen-token-plan-cn", from: "kimi-k2.5", name: "Kimi K2.5", pricing: { input: 0, output: 0 }, to: "kimi-k2.6" },
+  // pi-ai 1.9.0 → 1.9.1. github-copilot dropped Gemini 3.8 Flash, so the 1.4.0 aliases to it are gone
+  // and gemini-3.5-flash, gemini-3.6-flash and gemini-3.7-flash are retired with it (Gemini 4 is a
+  // different line). Retired without a successor: github-copilot gemini-4-argon (Carbon is a new
+  // generation) and kimi-k3 (no Kimi is left there); huggingface deepseek-ai/DeepSeek-R1-0528 and
+  // DeepSeek-V3-0324, google/gemma-3-4b-it, meta-llama/Llama-3.2-3B-Instruct and
+  // Llama-4-Scout-17B-16E-Instruct, and Qwen/Qwen2.5-Coder-32B-Instruct and Qwen2.5-VL-72B-Instruct;
+  // and opencode tinsel-alpha-free.
+  { type: "github-copilot", from: "claude-fable-5", name: "Claude Fable 5", pricing: { input: 10, output: 50 }, to: "claude-fable-5.1" },
+  { type: "github-copilot", from: "grok-4.6", name: "Grok 4.6", pricing: { input: 2, output: 6 }, to: "grok-4.7" },
+  { type: "opencode", from: "flint-40b-free", name: "Flint 40B Free", pricing: { input: 0, output: 0 }, to: "flint-v1.1-free" },
 ];
 
 export function modelAlias(type: LlmProviderType, id: string): ModelAlias | undefined {

@@ -7,7 +7,7 @@
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "pnpm@12.28.0+sha512.1dbe73bc3b975a92803cb58b5e65e761ac22e60990e6bc5b5d89b73df616eec74aaee5f83290ddd628fec2988fe869fbfb88117f68a2c86c5d125bdab7321369",
+  "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -23,8 +23,8 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@earendil-works/pi-agent-core": "1.9.0",
-    "@earendil-works/pi-ai": "1.9.0",
+    "@earendil-works/pi-agent-core": "1.9.1",
+    "@earendil-works/pi-ai": "1.9.1",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@tavily/core": "^1.1.0",
     "class-variance-authority": "^0.7.1",
@@ -55,16 +55,16 @@
     "remark-stringify": "^11.0.0",
     "rrule": "^2.8.1",
     "sonner": "^2.0.8",
-    "typebox": "^1.4.8",
+    "typebox": "^1.4.9",
     "unified": "^11.0.5",
     "word-extractor": "^1.0.4",
     "yahoo-finance2": "^4.0.6",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "oxc-parser": "0.162.0",
