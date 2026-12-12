@@ -195,6 +195,10 @@ export const modelAliases: readonly ModelAlias[] = [
   // and opencode flint-40b-free and tinsel-alpha-free.
   { type: "github-copilot", from: "claude-fable-5", name: "Claude Fable 5", pricing: { input: 10, output: 50 }, to: "claude-fable-5.1" },
   { type: "github-copilot", from: "grok-4.6", name: "Grok 4.6", pricing: { input: 2, output: 6 }, to: "grok-4.7" },
+  // pi-ai 1.9.1 → 1.10.0. Retired without a successor: vercel-ai-gateway openai/gpt-5-batch,
+  // gpt-5-fast, gpt-5-mini-batch, gpt-5-mini-fast and gpt-5-nano-batch (the standard ids are a
+  // different service tier), openai/gpt-5-pro and gpt-5-pro-batch (GPT-5.2 pro is a new generation)
+  // and openai/o3, o3-fast and o3-pro (no o3 is left there beyond o3-mini, a different tier).
 ];
 
 export function modelAlias(type: LlmProviderType, id: string): ModelAlias | undefined {
