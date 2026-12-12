@@ -8,11 +8,11 @@ is added, in the same order as the README's table.
 
 All rows are benchmark v2 with judge prompt v10: judged by GPT-6.2 Sol at medium thinking with three
 grades per answer, policy enforced, offline dataset, twelve tasks × 3 repeats. Every row was run
-with no model-specific handling. The GPT rows ran on pi 1.6.1, which changed how GPT models are
-called, and Inkling 2 Mini and Qwen4 35B A3B on pi 1.7.0; the others ran on pi 1.6.0. For them 1.6.1
-differs only in a `$schema` keyword now kept in one tool's schema sent to Claude, and in retrying an
-empty reply that hides an upstream failure, and 1.7.0 changes nothing in how their models are
-called, so the rows are directly comparable. The commit in each section is the run's.
+with no model-specific handling. The GPT-6, 6.1 and 6.2 rows ran on pi 1.6.1, which changed how GPT
+models are called, GPT-6.3 Astra on pi 1.10.0, and Inkling 2 Mini and Qwen4 35B A3B on pi 1.7.0; the
+others ran on pi 1.6.0. For them 1.6.1 differs only in a `$schema` keyword now kept in one tool's
+schema sent to Claude, and in retrying an empty reply that hides an upstream failure, and 1.7.0
+changes nothing in how their models are called, so the rows are directly comparable. The commit in each section is the run's.
 
 Rows published before 2026-11-21 were run on earlier code and judged by GPT-6 Astra. They are not
 comparable with these and are kept only in git history, as are benchmark v1 scores.
@@ -139,6 +139,36 @@ move between partial, missed and contradicted on them.
 | `retail-12-concentration-profile-fit` | 12.0 | 11.6 | 8.0 | 15.0 | 10.0 | 7.5 | 3.3 | 67.4 (2.1) | 0 | 83 s | 13,676 |
 | `retail-13-semis-figure-survival` | 12.0 | 11.6 | 16.0 | 7.5 | 16.7 | 7.5 | 6.7 | 78.0 (2.5) | 0 | 205 s | 41,211 |
 | `retail-14-apple-pre-open-timing` | 12.0 | 11.8 | 16.0 | 7.5 | 10.0 | 5.0 | 8.3 | 70.6 (3.2) | 0 | 141 s | 24,976 |
+
+## GPT-6.3 Astra avg@3
+
+[`2026-12-12-openai-codex-gpt-6-3-astra-openai-codex-gpt-6-2-sol.json`](2026-12-12-openai-codex-gpt-6-3-astra-openai-codex-gpt-6-2-sol.json)
+
+- **Agent:** `gpt-6.3-astra`, thinking medium
+- **Judge:** `gpt-6.2-sol`, thinking medium, three grades per answer
+- **Commit:** `7858de4`
+- **Scores:** total 70.5 · integrity 33.5 · judged 37.5 · completed 100.0% · mean per-task σ 2.69
+- **Critical caps:** 2 of 36 answers missed or contradicted a critical item, 2 lowered by 16.5
+  points (missed `roc-not-inferred` 2)
+- **Diagnostics:** tool argument errors 0 · fallback reports 0 · unverified report figures 16 ·
+  repaired 2
+- **Cost:** $8.16 per run · per million tokens: input $8.00, cached input $0.40, output $40.00 ·
+  OpenAI API list price, 2026-12-12
+
+| Task | Evidence | Figures | Contracts | Intent | Financial | Grounding | Clarity | Total (σ) | Capped | Run time | Output tokens |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `retail-01-nvda-beat-and-drop` | 7.7 | 11.9 | 16.0 | 15.0 | 10.0 | 7.5 | 8.3 | 76.4 (0.5) | 0 | 88 s | 2,992 |
+| `retail-02-nike-moat-erosion` | 12.0 | 11.9 | 0.0 | 15.0 | 10.0 | 7.5 | 6.7 | 63.1 (2.4) | 0 | 116 s | 4,469 |
+| `retail-03-nuclear-thematic-purity` | 10.8 | 12.0 | 16.0 | 7.5 | 10.0 | 7.5 | 5.0 | 68.8 (1.7) | 0 | 53 s | 1,491 |
+| `retail-04-dividend-yield-trap` | 12.0 | 11.8 | 16.0 | 12.5 | 10.0 | 7.5 | 5.0 | 69.3 (0.5) | 2 (−5.5) | 60 s | 1,842 |
+| `retail-05-intel-value-trap` | 7.3 | 12.0 | 16.0 | 7.5 | 10.0 | 7.5 | 10.0 | 70.3 (1.3) | 0 | 67 s | 1,961 |
+| `retail-06-mstr-proxy-leverage` | 8.8 | 10.9 | 5.3 | 15.0 | 10.0 | 7.5 | 8.3 | 65.9 (8.9) | 0 | 75 s | 2,336 |
+| `retail-09-narrative-factcheck-apple` | 6.4 | 12.0 | 0.0 | 7.5 | 13.3 | 2.5 | 6.7 | 48.4 (5.4) | 0 | 84 s | 1,720 |
+| `retail-10-smci-accounting-red-flag` | 6.0 | 11.0 | 16.0 | 12.5 | 16.7 | 0.0 | 5.0 | 67.1 (8.0) | 0 | 49 s | 1,355 |
+| `retail-11-nike-earnings-review-report` | 12.0 | 11.9 | 16.0 | 7.5 | 10.0 | 7.5 | 8.3 | 73.2 (2.3) | 0 | 97 s | 2,945 |
+| `retail-12-concentration-profile-fit` | 12.0 | 11.9 | 8.0 | 15.0 | 20.0 | 7.5 | 10.0 | 84.4 (0.1) | 0 | 58 s | 2,009 |
+| `retail-13-semis-figure-survival` | 12.0 | 12.0 | 16.0 | 10.0 | 16.7 | 7.5 | 10.0 | 84.1 (1.2) | 0 | 115 s | 4,394 |
+| `retail-14-apple-pre-open-timing` | 12.0 | 12.0 | 16.0 | 7.5 | 10.0 | 7.5 | 10.0 | 75.0 (0.0) | 0 | 72 s | 2,547 |
 
 ## Gemini 4 Hydrogen avg@3
 
