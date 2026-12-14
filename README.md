@@ -157,7 +157,7 @@ total at 69 or 49.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/benchmark-quality-cost-dark.svg" />
-  <img src="docs/images/benchmark-quality-cost-light.svg" alt="Scatter of total benchmark score against the agent's average cost per run, log scale: Gemini 4 Neon medium 75.1 at $11.37, Claude Fable 5.2 medium 71.4 at $22.37, DeepSeek V4.1 Flash 1017 high 71.1 at $1.21, GPT-6.3 Astra medium 70.5 at $8.16, Gemini 4 Hydrogen medium 69.2 at $6.74, Claude Opus 5.5 medium 68.4 at $7.39, Tencent Hy4 Flash on 67.6 at $0.28, GPT-6.1 Terra medium 67.2 at $0.98, GPT-6.2 Astra medium 63.7 at $6.86, Qwen4 35B A3B high 60.4 at $0.20, Claude Sonnet 5.5 medium 60.0 at $2.39, Inkling 2 Small medium 59.9 at $0.45, GPT-6 Luna medium 59.3 at $0.07, Claude Haiku 5.5 medium 57.9 at $0.19, Inkling 2 Mini medium 53.4 at $0.16; a dotted Pareto line joins GPT-6 Luna, Qwen4 35B A3B, Tencent Hy4 Flash, DeepSeek V4.1 Flash 1017 and Gemini 4 Neon" width="100%" />
+  <img src="docs/images/benchmark-quality-cost-light.svg" alt="Scatter of total benchmark score against the agent's average cost per run, log scale: Gemini 4 Neon medium 75.1 at $11.37, Claude Fable 5.2 medium 71.4 at $22.37, DeepSeek V4.1 Flash 1017 high 71.1 at $1.21, GPT-6.3 Astra medium 70.5 at $8.16, DeepSeek V4.1 Flash 1214 high 69.4 at $1.32, Gemini 4 Hydrogen medium 69.2 at $6.74, Claude Opus 5.5 medium 68.4 at $7.39, Tencent Hy4 Flash on 67.6 at $0.28, GPT-6.1 Terra medium 67.2 at $0.98, GPT-6.2 Astra medium 63.7 at $6.86, Qwen4 35B A3B high 60.4 at $0.20, Claude Sonnet 5.5 medium 60.0 at $2.39, Inkling 2 Small medium 59.9 at $0.45, GPT-6 Luna medium 59.3 at $0.07, Claude Haiku 5.5 medium 57.9 at $0.19, Inkling 2 Mini medium 53.4 at $0.16; a dotted Pareto line joins GPT-6 Luna, Qwen4 35B A3B, Tencent Hy4 Flash, DeepSeek V4.1 Flash 1017 and Gemini 4 Neon" width="100%" />
 </picture>
 
 | Model (avg@3) | Thinking effort | Total (/100) ↑ | Integrity (/40) ↑ | Judged (/60) ↑ | Avg. cost (run) ↓ | Avg. run time | Avg. output tokens (run) | Avg. tool calls (run) |
@@ -166,6 +166,7 @@ total at 69 or 49.
 | Claude Fable 5.2 | Medium | 71.4 <sub>−1.1 capped</sub> | 33.3 | 39.3 | $22.37 | 1,163 s | 121,474 | 230 |
 | DeepSeek V4.1 Flash 1017 | High | 71.1 <sub>−1.2 capped</sub> | 34.2 | 38.1 | $1.21 | 1,870 s | 327,566 | 380 |
 | GPT-6.3 Astra | Medium | 70.5 <sub>−0.5 capped</sub> | 33.5 | 37.5 | $8.16 | 934 s | 30,060 | 223 |
+| DeepSeek V4.1 Flash 1214 | High | 69.4 <sub>−1.2 capped</sub> | 34.2 | 36.4 | $1.32 | 1,379 s | 375,279 | 442 |
 | Gemini 4 Hydrogen | Medium | 69.2 <sub>−0.4 capped</sub> | 32.0 | 37.6 | $6.74 | 1,261 s | 201,689 | 460 |
 | Claude Opus 5.5 | Medium | 68.4 <sub>−0.3 capped</sub> | 31.7 | 37.1 | $7.39 | 821 s | 83,651 | 160 |
 | Tencent Hy4 Flash | On | 67.6 <sub>−1.6 capped</sub> | 34.8 | 34.4 | $0.28 | 1,967 s | 256,758 | 478 |
@@ -188,11 +189,12 @@ Pareto line joins the rows no other row beats on both cost and Total.
 
 Every row was run with no model-specific handling and judged by the same model. The GPT-6, 6.1 and
 6.2 rows ran on pi 1.6.1, the model library's release that changed how GPT models are called,
-GPT-6.3 Astra on 1.10.0, and Inkling 2 Mini and Qwen4 35B A3B on 1.7.0; the others ran on 1.6.0,
+GPT-6.3 Astra and DeepSeek V4.1 Flash 1214 on 1.10.0, and Inkling 2 Mini and Qwen4 35B A3B on
+1.7.0; the others ran on 1.6.0,
 whose requests to them the later releases leave the same in substance, so rows are directly
 comparable.
-Agents think at medium unless the model has no medium level: DeepSeek V4.1 Flash 1017 and Qwen4 35B
-A3B ran at High, and Tencent Hy4 Flash, which has no levels, with thinking on. Every run completed
+Agents think at medium unless the model has no medium level: both DeepSeek V4.1 Flash rows and Qwen4
+35B A3B ran at High, and Tencent Hy4 Flash, which has no levels, with thinking on. Every run completed
 except one each of Inkling 2 Small's and Qwen4 35B A3B's 36, which ended without an answer and
 count as zero in their Totals.
 

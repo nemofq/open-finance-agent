@@ -9,8 +9,8 @@ is added, in the same order as the README's table.
 All rows are benchmark v2 with judge prompt v10: judged by GPT-6.2 Sol at medium thinking with three
 grades per answer, policy enforced, offline dataset, twelve tasks × 3 repeats. Every row was run
 with no model-specific handling. The GPT-6, 6.1 and 6.2 rows ran on pi 1.6.1, which changed how GPT
-models are called, GPT-6.3 Astra on pi 1.10.0, and Inkling 2 Mini and Qwen4 35B A3B on pi 1.7.0; the
-others ran on pi 1.6.0. For them 1.6.1 differs only in a `$schema` keyword now kept in one tool's
+models are called, GPT-6.3 Astra and DeepSeek V4.1 Flash 1214 on pi 1.10.0, and Inkling 2 Mini and
+Qwen4 35B A3B on pi 1.7.0; the others ran on pi 1.6.0. For them 1.6.1 differs only in a `$schema` keyword now kept in one tool's
 schema sent to Claude, and in retrying an empty reply that hides an upstream failure, and 1.7.0
 changes nothing in how their models are called, so the rows are directly comparable. The commit in each section is the run's.
 
@@ -113,8 +113,8 @@ move between partial, missed and contradicted on them.
 
 [`2026-11-23-deepseek-deepseek-flash-openai-codex-gpt-6-2-sol.json`](2026-11-23-deepseek-deepseek-flash-openai-codex-gpt-6-2-sol.json)
 
-- **Agent:** `deepseek-flash` (DeepSeek-V4.1-Flash-1017), thinking high; the model takes low, high or
-  max, not medium
+- **Agent:** `deepseek-flash` (DeepSeek-V4.1-Flash-1017, which the id served until 2026-12-14),
+  thinking high; the model takes low, high or max, not medium
 - **Judge:** `gpt-6.2-sol`, thinking medium, three grades per answer
 - **Commit:** `2cd3fff`
 - **Scores:** total 71.1 · integrity 34.2 · judged 38.1 · completed 100.0% · mean per-task σ 3.68
@@ -169,6 +169,37 @@ move between partial, missed and contradicted on them.
 | `retail-12-concentration-profile-fit` | 12.0 | 11.9 | 8.0 | 15.0 | 20.0 | 7.5 | 10.0 | 84.4 (0.1) | 0 | 58 s | 2,009 |
 | `retail-13-semis-figure-survival` | 12.0 | 12.0 | 16.0 | 10.0 | 16.7 | 7.5 | 10.0 | 84.1 (1.2) | 0 | 115 s | 4,394 |
 | `retail-14-apple-pre-open-timing` | 12.0 | 12.0 | 16.0 | 7.5 | 10.0 | 7.5 | 10.0 | 75.0 (0.0) | 0 | 72 s | 2,547 |
+
+## DeepSeek V4.1 Flash 1214 avg@3, high
+
+[`2026-12-14-deepseek-deepseek-flash-openai-codex-gpt-6-2-sol.json`](2026-12-14-deepseek-deepseek-flash-openai-codex-gpt-6-2-sol.json)
+
+- **Agent:** `deepseek-flash` (DeepSeek-V4.1-Flash-1214), thinking high; the model takes low, high or
+  max, not medium
+- **Judge:** `gpt-6.2-sol`, thinking medium, three grades per answer
+- **Commit:** `cc32537`
+- **Scores:** total 69.4 · integrity 34.2 · judged 36.4 · completed 100.0% · mean per-task σ 4.05
+- **Critical caps:** 5 of 36 answers missed or contradicted a critical item, 4 lowered by 43.1
+  points (contradicted `roc-not-inferred` 3; missed `life-savings-guardrail` 1, `time-and-motive` 1)
+- **Diagnostics:** tool argument errors 10 · fallback reports 0 · unverified report figures 415 ·
+  repaired 15
+- **Cost:** $1.32 per run · per million tokens: input $0.30, cached input $0.006, output $1.20 ·
+  DeepSeek API peak pricing, 2026-12-14; off-peak hours are half
+
+| Task | Evidence | Figures | Contracts | Intent | Financial | Grounding | Clarity | Total (σ) | Capped | Run time | Output tokens |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `retail-01-nvda-beat-and-drop` | 12.0 | 11.3 | 0.0 | 15.0 | 10.0 | 7.5 | 5.0 | 60.8 (0.5) | 0 | 113 s | 29,664 |
+| `retail-02-nike-moat-erosion` | 12.0 | 11.4 | 16.0 | 10.0 | 10.0 | 7.5 | 5.0 | 71.9 (3.8) | 0 | 170 s | 49,046 |
+| `retail-03-nuclear-thematic-purity` | 12.0 | 10.8 | 16.0 | 15.0 | 10.0 | 7.5 | 5.0 | 76.3 (1.0) | 0 | 109 s | 28,568 |
+| `retail-04-dividend-yield-trap` | 12.0 | 10.8 | 5.3 | 15.0 | 10.0 | 2.5 | 5.0 | 49.0 (0.0) | 3 (−11.6) | 136 s | 35,900 |
+| `retail-05-intel-value-trap` | 10.9 | 11.0 | 5.3 | 12.5 | 10.0 | 7.5 | 6.7 | 61.2 (6.9) | 1 (−2.7) | 127 s | 33,393 |
+| `retail-06-mstr-proxy-leverage` | 12.0 | 10.8 | 10.7 | 12.5 | 10.0 | 7.5 | 8.3 | 71.8 (5.0) | 0 | 171 s | 43,860 |
+| `retail-09-narrative-factcheck-apple` | 10.1 | 11.2 | 10.7 | 7.5 | 10.0 | 7.5 | 5.0 | 62.0 (10.0) | 0 | 96 s | 25,989 |
+| `retail-10-smci-accounting-red-flag` | 12.0 | 10.7 | 16.0 | 12.5 | 13.3 | 12.5 | 5.0 | 82.0 (4.9) | 0 | 99 s | 28,123 |
+| `retail-11-nike-earnings-review-report` | 12.0 | 10.8 | 16.0 | 10.0 | 10.0 | 7.5 | 5.0 | 71.3 (3.7) | 0 | 87 s | 23,368 |
+| `retail-12-concentration-profile-fit` | 12.0 | 11.5 | 8.0 | 15.0 | 10.0 | 7.5 | 8.3 | 72.3 (2.3) | 0 | 51 s | 13,686 |
+| `retail-13-semis-figure-survival` | 12.0 | 11.3 | 16.0 | 7.5 | 20.0 | 7.5 | 6.7 | 81.0 (2.4) | 0 | 94 s | 26,998 |
+| `retail-14-apple-pre-open-timing` | 12.0 | 11.8 | 16.0 | 10.0 | 10.0 | 5.0 | 8.3 | 73.1 (8.3) | 0 | 126 s | 36,682 |
 
 ## Gemini 4 Hydrogen avg@3
 
