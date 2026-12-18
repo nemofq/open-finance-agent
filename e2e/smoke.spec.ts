@@ -51,6 +51,11 @@ test("a chat streams an answer over an uploaded document and opens the report it
   await expect(panel).toBeVisible();
   await expect(panel.frameLocator(`iframe[title="${script.title}"]`).getByText(script.summary)).toBeVisible();
 
+  // Reloaded in dark mode, the report takes the theme the server could not know.
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.reload();
+  await expect(panel.locator("iframe")).toHaveAttribute("srcdoc", /color-scheme: dark/);
+
   // The model was sent the document's text alongside the message.
   const sent = await (await request.get(`http://127.0.0.1:${script.port}/requests`)).text();
   expect(sent).toContain(NOTE);
