@@ -37,7 +37,6 @@ export const modelAliases: readonly ModelAlias[] = [
   { type: "cloudflare-ai-gateway", from: "claude-opus-4.7", name: "Claude Opus 4.7", pricing: { input: 5, output: 25 }, to: "claude-opus-4-7" },
   { type: "cloudflare-ai-gateway", from: "claude-opus-4.8", name: "Claude Opus 4.8", pricing: { input: 5, output: 25 }, to: "claude-opus-4-8" },
   { type: "cloudflare-ai-gateway", from: "claude-opus-5.5", name: "Claude Opus 5.5", pricing: { input: 4, output: 20 }, to: "claude-opus-5-5" },
-  { type: "cloudflare-ai-gateway", from: "claude-sonnet-4.5", name: "Claude Sonnet 4.5 (latest)", pricing: { input: 3, output: 15 }, to: "claude-sonnet-4-5" },
   { type: "cloudflare-ai-gateway", from: "claude-sonnet-4.6", name: "Claude Sonnet 4.6", pricing: { input: 3, output: 15 }, to: "claude-sonnet-4-6" },
   // pi-ai 1.1.0 → 1.2.0: nothing renamed. Retired without a successor: google-vertex
   // gemini-flash-latest and gemini-flash-lite-latest (moving aliases, not one model), opencode
@@ -67,7 +66,6 @@ export const modelAliases: readonly ModelAlias[] = [
   { type: "baseten", from: "zai-org/GLM-5", name: "GLM 5", pricing: { input: 0.95, output: 3.15 }, to: "zai-org/GLM-5.3" },
   { type: "baseten", from: "zai-org/GLM-5.1", name: "GLM 5.1", pricing: { input: 1.3, output: 4.3 }, to: "zai-org/GLM-5.3" },
   { type: "github-copilot", from: "claude-opus-4.7", name: "Claude Opus 4.7", pricing: { input: 5, output: 25 }, to: "claude-opus-4.8" },
-  { type: "github-copilot", from: "mai-code-1-flash-picker", name: "MAI-Code-1-Flash", pricing: { input: 0.75, output: 4.5 }, to: "mai-code-1.1-flash" },
   { type: "opencode", from: "deepseek-v4-flash-vision-exp", name: "DeepSeek V4 Flash Vision Exp", pricing: { input: 0.14, output: 0.28 }, to: "deepseek-v4.1-flash" },
   { type: "together", from: "deepseek-ai/DeepSeek-V4-Flash-0731", name: "DeepSeek V4 Flash 0731", pricing: { input: 0.14, output: 0.28 }, to: "deepseek-ai/DeepSeek-V4.1-Flash" },
   { type: "xiaomi", from: "mimo-v2.5", name: "MiMo-V2.5", pricing: { input: 0.14, output: 0.28 }, to: "mimo-v2.6-flash" },
@@ -199,6 +197,25 @@ export const modelAliases: readonly ModelAlias[] = [
   // gpt-5-fast, gpt-5-mini-batch, gpt-5-mini-fast and gpt-5-nano-batch (the standard ids are a
   // different service tier), openai/gpt-5-pro and gpt-5-pro-batch (GPT-5.2 pro is a new generation)
   // and openai/o3, o3-fast and o3-pro (no o3 is left there beyond o3-mini, a different tier).
+  // pi-ai 1.10.0 → 1.11.0. github-copilot dropped MAI-Code-1.1-Flash, so the 1.4.0 alias to it is gone
+  // and mai-code-1-flash-picker is retired with it (MAI-Code 2 is a new generation);
+  // cloudflare-ai-gateway dropped claude-sonnet-4-5, so the 1.1.0 alias to it is gone and
+  // claude-sonnet-4.5 is retired with it. Retired without a
+  // successor: azure and openai gpt-5, gpt-5-mini, gpt-5-nano and gpt-5-pro (GPT-5.1 and later are new
+  // generations), o3 and o3-pro; cloudflare-ai-gateway claude-sonnet-4-5 (Sonnet 4.6 is a new
+  // generation), gpt-4.1-nano, gpt-5, gpt-5-mini, gpt-5-nano, o3, o3-mini and o4-mini; huggingface
+  // inclusionAI/Ling-3.0-flash and Ling-3.0-flash-VL and Qwen/Qwen3.8-Flash-Next; meta and
+  // vercel-ai-gateway muse-spark-1.2-contributor and muse-spark-1.3-contributor (the standard Muse
+  // Spark ids cost twelve times as much, a different tier); nvidia mistralai/mistral-large-4-1t-a52b
+  // (no Mistral is left there); opencode seaglass-alpha-free and tidepool-alpha-free; opencode-go
+  // muse-ember-1.1-free (the paid Muse Ember 1.1 is a different tier), muse-spark-1.2-contributor and
+  // muse-spark-1.3-contributor (no Muse Spark is left there); together Qwen/Qwen3.6-Plus, Qwen3.7-Max,
+  // Qwen3.7-Plus, Qwen3.8-Flash and Qwen4-Max (only Qwen3.5 9B is left there); vercel-ai-gateway
+  // moonshotai/kimi-k2 (K2.5 is a new generation), openai/o1 and o4-mini, and thinkingmachines/inkling
+  // (Inkling 2 is a new generation); and zai glm-4.7, glm-5-turbo, glm-5.2-highspeed and
+  // glm-5.3-highspeed (no Turbo or Highspeed tier is left there).
+  { type: "vercel-ai-gateway", from: "minimax/minimax-m2.7", name: "MiniMax M2.7", pricing: { input: 0.3, output: 1.2 }, to: "minimax/minimax-m3" },
+  { type: "zai", from: "glm-5.2", name: "GLM-5.2", pricing: { input: 1.4, output: 4.4 }, to: "glm-5.3" },
 ];
 
 export function modelAlias(type: LlmProviderType, id: string): ModelAlias | undefined {

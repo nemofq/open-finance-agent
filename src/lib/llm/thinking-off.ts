@@ -1,4 +1,5 @@
 import { type Api, type ChatTemplateKwargValue, clampThinkingLevel, type Model } from "@earendil-works/pi-ai";
+import { usesThinkingLevelById } from "@earendil-works/pi-ai/api/google-model-id";
 
 /**
  * What a hosted model's request at thinking Off carries, for a run record. The agent sends no level
@@ -6,8 +7,9 @@ import { type Api, type ChatTemplateKwargValue, clampThinkingLevel, type Model }
  * where Anthropic manages the effort), a switch that turns thinking off (`disabled`), the lowest
  * level a Gemini model accepts, or nothing at all (`not sent`).
  *
- * This follows pi-ai 1.9's request builders, deciding as they do by API and model fields, and by a
- * model's id only where pi does (Gemini's level or budget control, Bedrock's model family);
+ * This follows pi-ai 1.11's request builders, deciding as they do by API and model fields, and by a
+ * model's id only where pi does (a Gemini model without the catalog's level-or-budget flag, Bedrock's
+ * model family);
  * `thinking-off.test.ts` checks it
  * against the request pi builds for every model in its catalogs, so a pi upgrade that changes one
  * fails there.
@@ -34,7 +36,7 @@ export function hostedOff(model: Model<Api>): string {
       // A Gemini model that cannot turn thinking off is sent the lowest level it accepts, unless pi
       // drives it by budget, which Off sets to zero.
       const floor = clampThinkingLevel(model, "off");
-      if (floor === "off" || !usesGoogleThinkingLevel(model.id)) return "disabled";
+      if (floor === "off" || !usesGoogleThinkingLevel(model as Model<"google-generative-ai" | "google-vertex">)) return "disabled";
       const value = model.thinkingLevelMap?.[floor];
       return value ? `${floor} → "${value}"` : floor;
     }
@@ -59,13 +61,13 @@ export function hostedOff(model: Model<Api>): string {
 }
 
 /**
- * Whether pi drives a Gemini model by `thinkingLevel` rather than `thinkingBudget`: a copy of
+ * Whether pi drives a Gemini model by `thinkingLevel` rather than `thinkingBudget`: the catalog's
+ * flag, which also covers ids without a version such as gemini-helium, else the model id. A copy of
  * `usesGoogleThinkingLevel` in pi-ai's `api/google-shared`, which loads the Google SDK with it.
  */
-function usesGoogleThinkingLevel(modelId: string): boolean {
-  const id = modelId.toLowerCase();
-  return /gemini-3(?:\.\d+)?-(?:pro|flash)/.test(id) || /gemini-(?:[4-9]|[1-9]\d)/.test(id) ||
-    id === "gemini-flash-latest" || id === "gemini-flash-lite-latest" || /gemma-?4/.test(id);
+function usesGoogleThinkingLevel(model: Model<"google-generative-ai" | "google-vertex">): boolean {
+  const format = model.compat?.thinkingConfig;
+  return format !== undefined ? format === "level" : usesThinkingLevelById(model.id);
 }
 
 /**
