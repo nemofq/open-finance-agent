@@ -1,18 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="680" viewBox="0 0 1000 680" role="img" aria-labelledby="t d">
 <title id="t">Benchmark quality against cost</title>
-<desc id="d">Total score out of 100 against the agent's average cost per run in US dollars on a log scale. Gemini 4 Neon medium: 75.1 at $11.37; Claude Fable 5.2 medium: 71.4 at $22.37; DeepSeek V4.1 Flash 1017 high: 71.1 at $1.21; GPT-6.3 Astra medium: 70.5 at $8.16; DeepSeek V4.1 Flash 1214 high: 69.4 at $1.32; Gemini 4 Hydrogen medium: 69.2 at $6.74; Claude Opus 5.5 medium: 68.4 at $7.39; Tencent Hy4 Flash on: 67.6 at $0.28; GPT-6.1 Terra medium: 67.2 at $0.98; GPT-6.2 Astra medium: 63.7 at $6.86; Qwen4 35B A3B high: 60.4 at $0.20; Claude Sonnet 5.5 medium: 60.0 at $2.39; Inkling 2 Small medium: 59.9 at $0.45; GPT-6 Luna medium: 59.3 at $0.07; Claude Haiku 5.5 medium: 57.9 at $0.19; Inkling 2 Mini medium: 53.4 at $0.16. The Pareto line joins GPT-6 Luna, Qwen4 35B A3B, Tencent Hy4 Flash, DeepSeek V4.1 Flash 1017, Gemini 4 Neon.</desc>
+<desc id="d">Total score out of 100 against the agent's average cost per run in US dollars on a log scale. Gemini 4 Neon medium: 75.1 at $11.37; Gemini Helium medium: 72.1 at $4.63; Claude Fable 5.2 medium: 71.4 at $22.37; GPT-6.3 Astra medium: 70.5 at $8.16; Claude Opus 5.6 medium: 70.3 at $14.29; Claude Sonnet 5.6 medium: 70.0 at $9.40; DeepSeek V4.1 Flash 1214 high: 69.4 at $1.32; Gemini 4 Hydrogen medium: 69.2 at $6.74; Tencent Hy4 Flash on: 67.6 at $0.28; GPT-6.1 Terra medium: 67.2 at $0.98; Muse Glimmer 1.5 medium: 65.9 at $0.74; Qwen4 35B A3B high: 60.4 at $0.20; Inkling 2 Small medium: 59.9 at $0.45; GPT-6 Luna medium: 59.3 at $0.07; Claude Haiku 5.5 medium: 57.9 at $0.19; Inkling 2 Mini medium: 53.4 at $0.16; DeepSeek V4.1 Flash 1017 high (earlier version of DeepSeek V4.1 Flash 1214): 71.1 at $1.21; Claude Opus 5.5 medium (earlier version of Claude Opus 5.6): 68.4 at $7.39; GPT-6.2 Astra medium (earlier version of GPT-6.3 Astra): 63.7 at $6.86; Claude Sonnet 5.5 medium (earlier version of Claude Sonnet 5.6): 60.0 at $2.39. The Pareto line joins the latest versions GPT-6 Luna, Qwen4 35B A3B, Tencent Hy4 Flash, DeepSeek V4.1 Flash 1214, Gemini Helium, Gemini 4 Neon.</desc>
 <rect width="1000" height="680" fill="#ffffff"/>
 <g font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
 <text x="64" y="30" font-size="17" font-weight="600" fill="#0b0b0b">Quality against cost</text>
 <text x="64" y="52" font-size="13" fill="#52514e">Benchmark v2 total (avg@3) against the agent's average cost per run, log scale; thinking medium unless marked</text>
 <line x1="64" x2="968" y1="616" y2="616" stroke="#c3c2b7" stroke-width="1"/>
-<text x="54" y="620" font-size="12" text-anchor="end" fill="#6f6d68" style="font-variant-numeric: tabular-nums">40</text>
-<line x1="64" x2="968" y1="480.5" y2="480.5" stroke="#e1e0d9" stroke-width="1"/>
-<text x="54" y="484.5" font-size="12" text-anchor="end" fill="#6f6d68" style="font-variant-numeric: tabular-nums">50</text>
-<line x1="64" x2="968" y1="345" y2="345" stroke="#e1e0d9" stroke-width="1"/>
-<text x="54" y="349" font-size="12" text-anchor="end" fill="#6f6d68" style="font-variant-numeric: tabular-nums">60</text>
-<line x1="64" x2="968" y1="209.5" y2="209.5" stroke="#e1e0d9" stroke-width="1"/>
-<text x="54" y="213.5" font-size="12" text-anchor="end" fill="#6f6d68" style="font-variant-numeric: tabular-nums">70</text>
+<text x="54" y="620" font-size="12" text-anchor="end" fill="#6f6d68" style="font-variant-numeric: tabular-nums">50</text>
+<line x1="64" x2="968" y1="435.33" y2="435.33" stroke="#e1e0d9" stroke-width="1"/>
+<text x="54" y="439.33" font-size="12" text-anchor="end" fill="#6f6d68" style="font-variant-numeric: tabular-nums">60</text>
+<line x1="64" x2="968" y1="254.67" y2="254.67" stroke="#e1e0d9" stroke-width="1"/>
+<text x="54" y="258.67" font-size="12" text-anchor="end" fill="#6f6d68" style="font-variant-numeric: tabular-nums">70</text>
 <line x1="64" x2="968" y1="74" y2="74" stroke="#e1e0d9" stroke-width="1"/>
 <text x="54" y="78" font-size="12" text-anchor="end" fill="#6f6d68" style="font-variant-numeric: tabular-nums">80</text>
 <line x1="64" x2="64" y1="74" y2="616" stroke="#e1e0d9" stroke-width="1"/>
@@ -36,58 +34,73 @@
 <text x="516" y="662" font-size="12.5" text-anchor="middle" fill="#52514e">Avg. cost per run (USD, log scale) · lower is better</text>
 <text transform="translate(18 345) rotate(-90)" font-size="12.5" text-anchor="middle" fill="#52514e">Total (/100) · higher is better</text>
 <text x="74" y="92" font-size="12" fill="#6f6d68">↖ better</text>
-<polyline points="111.55,354.49 259.91,339.58 307.46,242.02 514.29,194.6 830.89,140.4" fill="none" stroke="#8a8880" stroke-width="2" stroke-dasharray="0.1 5" stroke-linecap="round"/>
+<polyline points="111.55,447.98 259.91,428.11 307.46,298.03 526.58,265.51 703.93,216.73 830.89,162.53" fill="none" stroke="#8a8880" stroke-width="2" stroke-dasharray="0.1 5" stroke-linecap="round"/>
 <line x1="818" x2="842" y1="88" y2="88" stroke="#8a8880" stroke-width="2" stroke-dasharray="0.1 5" stroke-linecap="round"/>
 <text x="850" y="92" font-size="12" fill="#6f6d68">Pareto line</text>
-<line x1="526.58" y1="209.63" x2="526.58" y2="150.63" stroke="#6f6d68" stroke-width="1"/>
-<line x1="254.25" y1="333.92" x2="245.21" y2="324.88" stroke="#6f6d68" stroke-width="1"/>
-<line x1="111.55" y1="362.49" x2="111.55" y2="373.49" stroke="#6f6d68" stroke-width="1"/>
-<circle cx="830.89" cy="140.4" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
-<circle cx="926.53" cy="190.53" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
-<circle cx="514.29" cy="194.6" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
-<circle cx="784.01" cy="202.73" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
-<circle cx="526.58" cy="217.63" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
-<circle cx="756.99" cy="220.34" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
-<circle cx="770" cy="231.18" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
-<circle cx="307.46" cy="242.02" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
-<circle cx="484.5" cy="247.44" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
-<circle cx="759.49" cy="294.86" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
-<circle cx="259.91" cy="339.58" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
-<circle cx="610.48" cy="345" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
-<circle cx="374.51" cy="346.36" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
-<circle cx="111.55" cy="354.49" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
-<circle cx="252.66" cy="373.46" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
-<circle cx="228.37" cy="434.43" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
-<text x="841.89" y="136.4" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Gemini 4 Neon</text>
-<text x="841.89" y="152.4" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">75.1 · $11.37</text>
-<text x="804.18" y="186.53" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Claude Fable 5.2</text>
-<text x="804.18" y="202.53" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">71.4 · $22.37</text>
-<text x="282.81" y="174.6" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">DeepSeek V4.1 Flash 1017 · high</text>
-<text x="282.81" y="190.6" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">71.1 · $1.21</text>
-<text x="679.31" y="182.73" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">GPT-6.3 Astra</text>
-<text x="679.31" y="198.73" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">70.5 · $8.16</text>
-<text x="416.34" y="130.63" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">DeepSeek V4.1 Flash 1214 · high</text>
-<text x="416.34" y="146.63" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">69.4 · $1.32</text>
-<text x="623.9" y="216.34" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Gemini 4 Hydrogen</text>
-<text x="623.9" y="232.34" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">69.2 · $6.74</text>
-<text x="781" y="235.18" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Claude Opus 5.5</text>
-<text x="781" y="251.18" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">68.4 · $7.39</text>
-<text x="145.43" y="230.02" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Tencent Hy4 Flash · on</text>
-<text x="145.43" y="246.02" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">67.6 · $0.28</text>
-<text x="379.79" y="243.44" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">GPT-6.1 Terra</text>
-<text x="379.79" y="259.44" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">67.2 · $0.98</text>
-<text x="770.49" y="290.86" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">GPT-6.2 Astra</text>
-<text x="770.49" y="306.86" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">63.7 · $6.86</text>
-<text x="95.76" y="304.88" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Qwen4 35B A3B · high</text>
-<text x="95.76" y="320.88" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">60.4 · $0.20</text>
-<text x="621.48" y="341" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Claude Sonnet 5.5</text>
-<text x="621.48" y="357" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">60.0 · $2.39</text>
-<text x="385.51" y="342.36" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Inkling 2 Small</text>
-<text x="385.51" y="358.36" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">59.9 · $0.45</text>
-<text x="71.86" y="385.49" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">GPT-6 Luna</text>
-<text x="71.86" y="401.49" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">59.3 · $0.07</text>
-<text x="263.66" y="377.46" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Claude Haiku 5.5</text>
-<text x="263.66" y="393.46" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">57.9 · $0.19</text>
-<text x="239.37" y="430.43" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Inkling 2 Mini</text>
-<text x="239.37" y="446.43" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">53.4 · $0.16</text>
+<circle cx="830" cy="108" r="4" fill="#ffffff" stroke="#2a78d6" stroke-width="1.5"/>
+<text x="850" y="112" font-size="12" fill="#6f6d68">Earlier version</text>
+<line x1="784.01" y1="237.63" x2="784.01" y2="142.63" stroke="#6f6d68" stroke-width="1"/>
+<line x1="863.19" y1="257.25" x2="863.19" y2="268.25" stroke="#6f6d68" stroke-width="1"/>
+<line x1="804" y1="262.67" x2="804" y2="297.67" stroke="#6f6d68" stroke-width="1"/>
+<line x1="526.58" y1="257.51" x2="526.58" y2="222.51" stroke="#6f6d68" stroke-width="1"/>
+<line x1="756.99" y1="261.12" x2="756.99" y2="178.12" stroke="#6f6d68" stroke-width="1"/>
+<line x1="254.25" y1="422.45" x2="245.21" y2="413.41" stroke="#6f6d68" stroke-width="1"/>
+<line x1="111.55" y1="455.98" x2="111.55" y2="466.98" stroke="#6f6d68" stroke-width="1"/>
+<line x1="762" y1="283.57" x2="737" y2="283.57" stroke="#6f6d68" stroke-width="1"/>
+<circle cx="830.89" cy="162.53" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<circle cx="703.93" cy="216.73" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<circle cx="926.53" cy="229.37" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<circle cx="784.01" cy="245.63" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<circle cx="863.19" cy="249.25" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<circle cx="804" cy="254.67" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<circle cx="526.58" cy="265.51" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<circle cx="756.99" cy="269.12" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<circle cx="307.46" cy="298.03" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<circle cx="484.5" cy="305.25" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<circle cx="444.8" cy="328.74" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<circle cx="259.91" cy="428.11" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<circle cx="374.51" cy="437.14" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<circle cx="111.55" cy="447.98" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<circle cx="252.66" cy="473.27" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<circle cx="228.37" cy="554.57" r="6" fill="#2a78d6" stroke="#ffffff" stroke-width="2"/>
+<circle cx="514.29" cy="234.79" r="4" fill="#ffffff" stroke="#2a78d6" stroke-width="1.5"/>
+<circle cx="770" cy="283.57" r="4" fill="#ffffff" stroke="#2a78d6" stroke-width="1.5"/>
+<circle cx="759.49" cy="368.49" r="4" fill="#ffffff" stroke="#2a78d6" stroke-width="1.5"/>
+<circle cx="610.48" cy="435.33" r="4" fill="#ffffff" stroke="#2a78d6" stroke-width="1.5"/>
+<text x="841.89" y="158.53" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Gemini 4 Neon</text>
+<text x="841.89" y="174.53" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">75.1 · $11.37</text>
+<text x="598.67" y="196.73" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Gemini Helium</text>
+<text x="598.67" y="212.73" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">72.1 · $4.63</text>
+<text x="804.18" y="209.37" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Claude Fable 5.2</text>
+<text x="804.18" y="225.37" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">71.4 · $22.37</text>
+<text x="707.85" y="122.63" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">GPT-6.3 Astra</text>
+<text x="707.85" y="138.63" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">70.5 · $8.16</text>
+<text x="843.01" y="280.25" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Claude Opus 5.6</text>
+<text x="843.01" y="296.25" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">70.3 · $14.29</text>
+<text x="707.56" y="309.67" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Claude Sonnet 5.6</text>
+<text x="707.56" y="325.67" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">70.0 · $9.40</text>
+<text x="349" y="202.51" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">DeepSeek V4.1 Flash 1214 · high</text>
+<text x="349" y="218.51" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">69.4 · $1.32</text>
+<text x="658.12" y="158.12" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Gemini 4 Hydrogen</text>
+<text x="658.12" y="174.12" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">69.2 · $6.74</text>
+<text x="145.43" y="294.03" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Tencent Hy4 Flash · on</text>
+<text x="145.43" y="310.03" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">67.6 · $0.28</text>
+<text x="495.5" y="301.25" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">GPT-6.1 Terra</text>
+<text x="495.5" y="317.25" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">67.2 · $0.98</text>
+<text x="314.46" y="324.74" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Muse Glimmer 1.5</text>
+<text x="314.46" y="340.74" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">65.9 · $0.74</text>
+<text x="95.76" y="393.41" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Qwen4 35B A3B · high</text>
+<text x="95.76" y="409.41" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">60.4 · $0.20</text>
+<text x="385.51" y="433.14" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Inkling 2 Small</text>
+<text x="385.51" y="449.14" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">59.9 · $0.45</text>
+<text x="71.86" y="478.98" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">GPT-6 Luna</text>
+<text x="71.86" y="494.98" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">59.3 · $0.07</text>
+<text x="263.66" y="469.27" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Claude Haiku 5.5</text>
+<text x="263.66" y="485.27" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">57.9 · $0.19</text>
+<text x="239.37" y="550.57" font-size="13" font-weight="600" fill="#0b0b0b" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Inkling 2 Mini</text>
+<text x="239.37" y="566.57" font-size="12" fill="#52514e" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">53.4 · $0.16</text>
+<text x="316.53" y="238.79" font-size="11.5" fill="#6f6d68" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">DeepSeek V4.1 Flash 1017 · 71.1</text>
+<text x="608.96" y="287.57" font-size="11.5" fill="#6f6d68" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">Claude Opus 5.5 · 68.4</text>
+<text x="770.49" y="372.49" font-size="11.5" fill="#6f6d68" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">GPT-6.2 Astra · 63.7</text>
+<text x="621.48" y="439.33" font-size="11.5" fill="#6f6d68" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">Claude Sonnet 5.5 · 60.0</text>
 </g></svg>

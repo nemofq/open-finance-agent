@@ -326,7 +326,8 @@ note under the table, since every row shares them. Each row is one run, promoted
 in [evals/baselines/README.md](baselines/README.md) with its per-task scores, taken from the
 baseline's `results` (`node scripts/baseline-section.mjs <baseline.json>` prints its Scores, Critical
 caps and Diagnostics lines and per-task table; the Agent, Judge, Commit and Cost lines are written by
-hand):
+hand). A row for a newer version of a model already in the table also gets a **Previous version**
+line in its section, naming the earlier row's section title:
 
 ```bash
 pnpm eval --agent <provider/model> --judge <provider/model> --thinking <level> \
@@ -372,10 +373,13 @@ reports, so a provider that reports little of its reasoning also shows a low cos
 
 The quality-against-cost chart above the table (`docs/images/benchmark-quality-cost-light.svg` and
 `-dark.svg`) plots each row's Total against its average cost per run, with a dotted Pareto line
-joining the rows no other row beats on both. It is drawn from the README table by
-`node scripts/benchmark-chart.mjs`, run after each row is added: the script places every label clear
-of the others, ties a label it has to move away from its point back with a leader line, and rewrites
-the image's alt text and each Total's "−x capped" mark in the README to match.
+joining the latest versions no other latest version beats on both. It is drawn from the README's
+rows by `node scripts/benchmark-chart.mjs`, run after each row is added to the table by hand: the
+script places every label clear of the others, ties a label it has to move away from its point back
+with a leader line, and rewrites the image's alt text and each Total's "−x capped" mark in the README
+to match. It also orders the table from the baselines doc's **Previous version** lines: latest
+versions by Total, each followed by its earlier version, whose name it marks ↳. On the chart an
+earlier version is a small hollow point with a one-line label, and stays off the Pareto line.
 
 ### Calibrating a policy rule
 
