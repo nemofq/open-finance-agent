@@ -57,13 +57,18 @@ async function standalone(model: ModelRef, runAt = "2099-01-01T09:00:00Z", now?:
   });
 }
 
-/** Run the task now and wait for the run to end. */
+/**
+ * Run the task now and wait for the run to end. The runner records the end on the run first and on
+ * its task second, so the wait is for both: a run that reads as ended can still have the task's
+ * write in flight.
+ */
 async function runNow(taskId: string) {
   await startScheduler();
   const queued = await queueManualRun(taskId);
   return vi.waitFor(async () => {
     const run = (await listScheduledRuns(taskId)).runs.find((candidate) => candidate.id === queued?.id);
     if (!run || run.status === "queued" || run.status === "running") throw new Error("still running");
+    if (!(await getScheduledTask(taskId))?.lastRunStatus) throw new Error("the task has not recorded the run yet");
     return run;
   });
 }

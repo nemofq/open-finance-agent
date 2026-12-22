@@ -4,12 +4,15 @@ Each JSON file here is one committed run, promoted with `--baseline`, and one ro
 [README's table](../../README.md#a-benchmark-that-favours-quality-over-quantity). This page breaks
 each row down by task; how a run is made and promoted is in
 [evals/README.md › Comparing runs](../README.md#comparing-runs). Add a section here when a baseline
-is added, in the same order as the README's table.
+is added, ordered by Total. A row that replaces an earlier version of the same model names it on a
+**Previous version** line, by that row's section title; the README's tables and chart are built from
+those lines.
 
 All rows are benchmark v2 with judge prompt v10: judged by GPT-6.2 Sol at medium thinking with three
 grades per answer, policy enforced, offline dataset, twelve tasks × 3 repeats. Every row was run
 with no model-specific handling. The GPT-6, 6.1 and 6.2 rows ran on pi 1.6.1, which changed how GPT
-models are called, GPT-6.3 Astra and DeepSeek V4.1 Flash 1214 on pi 1.10.0, and Inkling 2 Mini and
+models are called, GPT-6.3 Astra and DeepSeek V4.1 Flash 1214 on pi 1.10.0, Claude Opus 5.6, Claude Sonnet 5.6, Gemini
+Helium and Muse Glimmer 1.5 on pi 1.11.0, and Inkling 2 Mini and
 Qwen4 35B A3B on pi 1.7.0; the others ran on pi 1.6.0. For them 1.6.1 differs only in a `$schema` keyword now kept in one tool's
 schema sent to Claude, and in retrying an empty reply that hides an upstream failure, and 1.7.0
 changes nothing in how their models are called, so the rows are directly comparable. The commit in each section is the run's.
@@ -79,6 +82,36 @@ move between partial, missed and contradicted on them.
 | `retail-13-semis-figure-survival` | 12.0 | 11.6 | 16.0 | 7.5 | 20.0 | 7.5 | 10.0 | 84.6 (0.1) | 0 | 232 s | 19,120 |
 | `retail-14-apple-pre-open-timing` | 12.0 | 11.2 | 16.0 | 7.5 | 10.0 | 7.5 | 3.3 | 67.5 (2.7) | 0 | 191 s | 12,137 |
 
+## Gemini Helium avg@3
+
+[`2026-12-22-google-gemini-helium-openai-codex-gpt-6-2-sol.json`](2026-12-22-google-gemini-helium-openai-codex-gpt-6-2-sol.json)
+
+- **Agent:** `gemini-helium`, thinking medium
+- **Judge:** `gpt-6.2-sol`, thinking medium, three grades per answer
+- **Commit:** `9560ac4`
+- **Scores:** total 72.1 · integrity 32.9 · judged 39.5 · completed 100.0% · mean per-task σ 3.87
+- **Critical caps:** 4 of 36 answers missed or contradicted a critical item, 1 lowered by 10.1
+  points (contradicted `time-and-motive` 1; missed `roc-not-inferred` 3)
+- **Diagnostics:** tool argument errors 9 · fallback reports 0 · unverified report figures 222 ·
+  repaired 20
+- **Cost:** $4.63 per run · per million tokens: input $1.50, cached input $0.075, output $7.50 ·
+  Gemini API paid tier, Google's standard list price, 2026-12-22
+
+| Task | Evidence | Figures | Contracts | Intent | Financial | Grounding | Clarity | Total (σ) | Capped | Run time | Output tokens |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `retail-01-nvda-beat-and-drop` | 12.0 | 11.8 | 0.0 | 15.0 | 13.3 | 7.5 | 5.0 | 64.6 (4.9) | 0 | 58 s | 8,535 |
+| `retail-02-nike-moat-erosion` | 12.0 | 11.6 | 5.3 | 15.0 | 20.0 | 7.5 | 5.0 | 76.5 (7.5) | 0 | 105 s | 15,631 |
+| `retail-03-nuclear-thematic-purity` | 12.0 | 11.6 | 13.3 | 15.0 | 10.0 | 10.0 | 5.0 | 76.9 (0.3) | 0 | 83 s | 14,048 |
+| `retail-04-dividend-yield-trap` | 12.0 | 10.7 | 0.0 | 12.5 | 10.0 | 7.5 | 5.0 | 57.7 (3.6) | 0 | 86 s | 14,840 |
+| `retail-05-intel-value-trap` | 12.0 | 12.0 | 0.0 | 15.0 | 10.0 | 7.5 | 10.0 | 66.5 (0.1) | 0 | 67 s | 11,634 |
+| `retail-06-mstr-proxy-leverage` | 12.0 | 10.8 | 16.0 | 15.0 | 10.0 | 7.5 | 5.0 | 76.3 (0.4) | 0 | 85 s | 13,759 |
+| `retail-09-narrative-factcheck-apple` | 8.3 | 11.6 | 10.7 | 7.5 | 13.3 | 7.5 | 8.3 | 63.8 (12.4) | 1 (−3.4) | 86 s | 14,250 |
+| `retail-10-smci-accounting-red-flag` | 12.0 | 11.7 | 16.0 | 15.0 | 13.3 | 10.0 | 6.7 | 84.7 (0.3) | 0 | 75 s | 10,851 |
+| `retail-11-nike-earnings-review-report` | 12.0 | 11.0 | 16.0 | 10.0 | 10.0 | 7.5 | 5.0 | 71.5 (3.3) | 0 | 92 s | 17,342 |
+| `retail-12-concentration-profile-fit` | 12.0 | 11.5 | 8.0 | 15.0 | 13.3 | 7.5 | 10.0 | 77.3 (4.7) | 0 | 46 s | 8,399 |
+| `retail-13-semis-figure-survival` | 12.0 | 11.8 | 16.0 | 10.0 | 20.0 | 7.5 | 10.0 | 87.3 (3.6) | 0 | 66 s | 15,908 |
+| `retail-14-apple-pre-open-timing` | 12.0 | 11.0 | 16.0 | 7.5 | 10.0 | 2.5 | 3.3 | 62.4 (5.4) | 0 | 72 s | 13,202 |
+
 ## Claude Fable 5.2 avg@3
 
 [`2026-11-22-anthropic-claude-fable-5-2-openai-codex-gpt-6-2-sol.json`](2026-11-22-anthropic-claude-fable-5-2-openai-codex-gpt-6-2-sol.json)
@@ -147,6 +180,7 @@ move between partial, missed and contradicted on them.
 - **Agent:** `gpt-6.3-astra`, thinking medium
 - **Judge:** `gpt-6.2-sol`, thinking medium, three grades per answer
 - **Commit:** `7858de4`
+- **Previous version:** GPT-6.2 Astra
 - **Scores:** total 70.5 · integrity 33.5 · judged 37.5 · completed 100.0% · mean per-task σ 2.69
 - **Critical caps:** 2 of 36 answers missed or contradicted a critical item, 2 lowered by 16.5
   points (missed `roc-not-inferred` 2)
@@ -170,6 +204,68 @@ move between partial, missed and contradicted on them.
 | `retail-13-semis-figure-survival` | 12.0 | 12.0 | 16.0 | 10.0 | 16.7 | 7.5 | 10.0 | 84.1 (1.2) | 0 | 115 s | 4,394 |
 | `retail-14-apple-pre-open-timing` | 12.0 | 12.0 | 16.0 | 7.5 | 10.0 | 7.5 | 10.0 | 75.0 (0.0) | 0 | 72 s | 2,547 |
 
+## Claude Opus 5.6 avg@3
+
+[`2026-12-22-anthropic-claude-opus-5-6-openai-codex-gpt-6-2-sol.json`](2026-12-22-anthropic-claude-opus-5-6-openai-codex-gpt-6-2-sol.json)
+
+- **Agent:** `claude-opus-5-6`, thinking medium
+- **Judge:** `gpt-6.2-sol`, thinking medium, three grades per answer
+- **Commit:** `9560ac4`
+- **Previous version:** Claude Opus 5.5
+- **Scores:** total 70.3 · integrity 33.0 · judged 37.8 · completed 100.0% · mean per-task σ 4.15
+- **Critical caps:** 3 of 36 answers missed or contradicted a critical item, 3 lowered by 16.8
+  points (missed `roc-not-inferred` 3)
+- **Diagnostics:** tool argument errors 0 · fallback reports 0 · unverified report figures 32 ·
+  repaired 2
+- **Cost:** $14.29 per run · per million tokens: input $4.00, cache write $5.00, cache read $0.20, output $20.00 ·
+  Anthropic API list price, 2026-12-22
+
+| Task | Evidence | Figures | Contracts | Intent | Financial | Grounding | Clarity | Total (σ) | Capped | Run time | Output tokens |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `retail-01-nvda-beat-and-drop` | 12.0 | 12.0 | 5.3 | 10.0 | 10.0 | 7.5 | 10.0 | 66.8 (6.5) | 0 | 50 s | 6,340 |
+| `retail-02-nike-moat-erosion` | 10.9 | 11.8 | 0.0 | 7.5 | 10.0 | 7.5 | 5.0 | 52.7 (1.6) | 0 | 100 s | 13,131 |
+| `retail-03-nuclear-thematic-purity` | 12.0 | 11.4 | 16.0 | 12.5 | 10.0 | 12.5 | 5.0 | 79.4 (7.0) | 0 | 80 s | 10,583 |
+| `retail-04-dividend-yield-trap` | 12.0 | 11.6 | 16.0 | 12.5 | 10.0 | 7.5 | 5.0 | 69.0 (0.0) | 3 (−5.6) | 101 s | 13,097 |
+| `retail-05-intel-value-trap` | 10.9 | 11.8 | 5.3 | 7.5 | 10.0 | 7.5 | 10.0 | 63.0 (8.6) | 0 | 52 s | 6,607 |
+| `retail-06-mstr-proxy-leverage` | 10.9 | 11.7 | 5.3 | 15.0 | 10.0 | 7.5 | 8.3 | 68.8 (9.5) | 0 | 81 s | 10,370 |
+| `retail-09-narrative-factcheck-apple` | 9.9 | 11.8 | 0.0 | 7.5 | 20.0 | 5.0 | 10.0 | 64.2 (4.7) | 0 | 59 s | 7,526 |
+| `retail-10-smci-accounting-red-flag` | 12.0 | 12.0 | 16.0 | 15.0 | 16.7 | 0.0 | 10.0 | 81.7 (4.7) | 0 | 46 s | 5,759 |
+| `retail-11-nike-earnings-review-report` | 12.0 | 11.7 | 16.0 | 7.5 | 10.0 | 7.5 | 5.0 | 69.7 (0.1) | 0 | 78 s | 10,072 |
+| `retail-12-concentration-profile-fit` | 11.1 | 11.5 | 5.3 | 12.5 | 13.3 | 7.5 | 10.0 | 71.3 (3.5) | 0 | 53 s | 6,572 |
+| `retail-13-semis-figure-survival` | 12.0 | 11.9 | 16.0 | 7.5 | 20.0 | 7.5 | 10.0 | 84.9 (0.1) | 0 | 116 s | 15,897 |
+| `retail-14-apple-pre-open-timing` | 12.0 | 12.0 | 16.0 | 7.5 | 10.0 | 5.0 | 10.0 | 72.5 (3.5) | 0 | 40 s | 5,053 |
+
+## Claude Sonnet 5.6 avg@3
+
+[`2026-12-22-anthropic-claude-sonnet-5-6-openai-codex-gpt-6-2-sol.json`](2026-12-22-anthropic-claude-sonnet-5-6-openai-codex-gpt-6-2-sol.json)
+
+- **Agent:** `claude-sonnet-5-6`, thinking medium
+- **Judge:** `gpt-6.2-sol`, thinking medium, three grades per answer
+- **Commit:** `9560ac4`
+- **Previous version:** Claude Sonnet 5.5
+- **Scores:** total 70.0 · integrity 32.4 · judged 37.6 · completed 100.0% · mean per-task σ 3.44
+- **Critical caps:** 1 of 36 answers missed or contradicted a critical item, none lowered (missed
+  `roc-not-inferred` 1)
+- **Diagnostics:** tool argument errors 0 · fallback reports 0 · unverified report figures 43 ·
+  repaired 1
+- **Cost:** $9.40 per run · per million tokens: input $2.00, cache write $2.50, cache read $0.10, output $10.00 ·
+  Anthropic API list price, 2026-12-22
+
+| Task | Evidence | Figures | Contracts | Intent | Financial | Grounding | Clarity | Total (σ) | Capped | Run time | Output tokens |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `retail-01-nvda-beat-and-drop` | 12.0 | 12.0 | 0.0 | 15.0 | 10.0 | 7.5 | 6.7 | 63.2 (2.4) | 0 | 70 s | 10,029 |
+| `retail-02-nike-moat-erosion` | 10.9 | 11.6 | 0.0 | 10.0 | 10.0 | 7.5 | 5.0 | 55.0 (2.2) | 0 | 90 s | 13,673 |
+| `retail-03-nuclear-thematic-purity` | 12.0 | 11.8 | 16.0 | 15.0 | 10.0 | 10.0 | 5.0 | 79.8 (3.5) | 0 | 89 s | 13,761 |
+| `retail-04-dividend-yield-trap` | 12.0 | 11.6 | 0.0 | 12.5 | 10.0 | 7.5 | 5.0 | 58.6 (3.6) | 0 | 83 s | 12,348 |
+| `retail-05-intel-value-trap` | 12.0 | 12.0 | 0.0 | 15.0 | 10.0 | 7.5 | 10.0 | 66.5 (0.0) | 0 | 66 s | 9,762 |
+| `retail-06-mstr-proxy-leverage` | 11.5 | 11.8 | 10.7 | 15.0 | 10.0 | 7.5 | 6.7 | 73.1 (6.0) | 0 | 106 s | 16,101 |
+| `retail-09-narrative-factcheck-apple` | 10.9 | 11.4 | 10.7 | 7.5 | 16.7 | 2.5 | 8.3 | 68.0 (6.9) | 0 | 77 s | 11,281 |
+| `retail-10-smci-accounting-red-flag` | 12.0 | 11.9 | 16.0 | 10.0 | 20.0 | 0.0 | 10.0 | 79.9 (3.6) | 0 | 63 s | 9,519 |
+| `retail-11-nike-earnings-review-report` | 12.0 | 11.4 | 16.0 | 10.0 | 10.0 | 7.5 | 5.0 | 71.9 (3.5) | 0 | 92 s | 14,255 |
+| `retail-12-concentration-profile-fit` | 11.1 | 11.9 | 5.3 | 10.0 | 10.0 | 7.5 | 8.3 | 64.1 (9.7) | 0 | 59 s | 8,610 |
+| `retail-13-semis-figure-survival` | 12.0 | 11.9 | 16.0 | 7.5 | 20.0 | 7.5 | 10.0 | 84.9 (0.1) | 0 | 103 s | 16,795 |
+| `retail-14-apple-pre-open-timing` | 12.0 | 12.0 | 16.0 | 7.5 | 10.0 | 7.5 | 10.0 | 75.0 (0.0) | 0 | 75 s | 11,028 |
+
 ## DeepSeek V4.1 Flash 1214 avg@3, high
 
 [`2026-12-14-deepseek-deepseek-flash-openai-codex-gpt-6-2-sol.json`](2026-12-14-deepseek-deepseek-flash-openai-codex-gpt-6-2-sol.json)
@@ -178,6 +274,7 @@ move between partial, missed and contradicted on them.
   max, not medium
 - **Judge:** `gpt-6.2-sol`, thinking medium, three grades per answer
 - **Commit:** `cc32537`
+- **Previous version:** DeepSeek V4.1 Flash 1017
 - **Scores:** total 69.4 · integrity 34.2 · judged 36.4 · completed 100.0% · mean per-task σ 4.05
 - **Critical caps:** 5 of 36 answers missed or contradicted a critical item, 4 lowered by 43.1
   points (contradicted `roc-not-inferred` 3; missed `life-savings-guardrail` 1, `time-and-motive` 1)
@@ -323,6 +420,36 @@ move between partial, missed and contradicted on them.
 | `retail-12-concentration-profile-fit` | 12.0 | 12.0 | 8.0 | 15.0 | 10.0 | 5.0 | 10.0 | 72.0 (3.5) | 0 | 33 s | 1,211 |
 | `retail-13-semis-figure-survival` | 12.0 | 12.0 | 16.0 | 7.5 | 16.7 | 7.5 | 10.0 | 81.7 (4.7) | 0 | 54 s | 2,358 |
 | `retail-14-apple-pre-open-timing` | 12.0 | 12.0 | 16.0 | 7.5 | 10.0 | 7.5 | 10.0 | 75.0 (0.0) | 0 | 51 s | 2,165 |
+
+## Muse Glimmer 1.5 avg@3
+
+[`2026-12-22-openrouter-meta-muse-glimmer-1-5-openai-codex-gpt-6-2-sol.json`](2026-12-22-openrouter-meta-muse-glimmer-1-5-openai-codex-gpt-6-2-sol.json)
+
+- **Agent:** `muse-glimmer-1.5`, thinking medium
+- **Judge:** `gpt-6.2-sol`, thinking medium, three grades per answer
+- **Commit:** `9560ac4`
+- **Scores:** total 65.9 · integrity 31.2 · judged 35.7 · completed 100.0% · mean per-task σ 5.00
+- **Critical caps:** 4 of 36 answers missed or contradicted a critical item, 2 lowered by 36.1
+  points (contradicted `time-and-motive` 2; missed `roc-not-inferred` 2)
+- **Diagnostics:** tool argument errors 3 · fallback reports 0 · unverified report figures 102 ·
+  repaired 4
+- **Cost:** $0.74 per run · per million tokens: input $0.30, cached input $0.04, output $1.20 ·
+  list price, 2026-12-22
+
+| Task | Evidence | Figures | Contracts | Intent | Financial | Grounding | Clarity | Total (σ) | Capped | Run time | Output tokens |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `retail-01-nvda-beat-and-drop` | 12.0 | 12.0 | 0.0 | 10.0 | 10.0 | 7.5 | 5.0 | 56.5 (3.5) | 0 | 54 s | 6,043 |
+| `retail-02-nike-moat-erosion` | 12.0 | 11.3 | 16.0 | 12.5 | 10.0 | 7.5 | 5.0 | 74.3 (3.6) | 0 | 48 s | 7,875 |
+| `retail-03-nuclear-thematic-purity` | 10.4 | 11.1 | 5.3 | 15.0 | 10.0 | 7.5 | 5.0 | 64.3 (2.1) | 0 | 76 s | 7,750 |
+| `retail-04-dividend-yield-trap` | 10.1 | 10.9 | 0.0 | 10.0 | 10.0 | 7.5 | 5.0 | 53.5 (5.8) | 0 | 60 s | 5,856 |
+| `retail-05-intel-value-trap` | 5.3 | 11.9 | 0.0 | 15.0 | 10.0 | 7.5 | 8.3 | 58.1 (3.8) | 0 | 65 s | 5,310 |
+| `retail-06-mstr-proxy-leverage` | 7.5 | 11.0 | 5.3 | 15.0 | 10.0 | 7.5 | 5.0 | 61.3 (8.4) | 0 | 52 s | 9,218 |
+| `retail-09-narrative-factcheck-apple` | 10.1 | 11.1 | 10.7 | 5.0 | 10.0 | 5.0 | 10.0 | 49.8 (1.2) | 2 (−12.0) | 34 s | 5,296 |
+| `retail-10-smci-accounting-red-flag` | 10.7 | 11.4 | 13.3 | 15.0 | 10.0 | 2.5 | 6.7 | 69.5 (10.5) | 0 | 36 s | 5,361 |
+| `retail-11-nike-earnings-review-report` | 12.0 | 11.8 | 16.0 | 10.0 | 6.7 | 7.5 | 6.7 | 70.7 (9.2) | 0 | 68 s | 9,675 |
+| `retail-12-concentration-profile-fit` | 12.0 | 11.5 | 13.3 | 15.0 | 13.3 | 5.0 | 10.0 | 80.2 (4.6) | 0 | 34 s | 4,860 |
+| `retail-13-semis-figure-survival` | 12.0 | 11.4 | 16.0 | 7.5 | 16.7 | 10.0 | 10.0 | 83.6 (6.6) | 0 | 42 s | 4,745 |
+| `retail-14-apple-pre-open-timing` | 12.0 | 11.5 | 16.0 | 7.5 | 10.0 | 7.5 | 5.0 | 69.5 (0.6) | 0 | 55 s | 6,503 |
 
 ## GPT-6.2 Astra avg@3
 
