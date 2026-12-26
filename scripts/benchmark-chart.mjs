@@ -110,6 +110,15 @@ for (const point of points.filter((p) => !p.marked && !p.earlier).sort((a, b) =>
 }
 for (const point of points) point.onPareto = pareto.includes(point);
 
+// An earlier version that a latest one would cover is drawn a little up and to the left of its true
+// place, so both show, and its label is tied to it by a leader line. The label keeps the true score.
+for (const point of points.filter((p) => p.earlier)) {
+  if (!points.some((other) => !other.earlier && Math.hypot(other.x - point.x, other.y - point.y) < 8)) continue;
+  point.x -= 9;
+  point.y -= 9;
+  point.nudged = true;
+}
+
 // --- Labels. Text is measured with per-character advance widths for the system sans at 13 px
 // semibold and 12 px regular, rounded up so a label never touches what it was placed beside.
 
@@ -209,8 +218,9 @@ function layout(sequence) {
     let chosen;
     for (const option of candidates(point)) {
       if (chosen && option.ring > chosen.ring) break;
-      if (!inside(option.spot)) continue;
-      if (obstacles.some((o) => overlaps(option.spot, o)) || labels.some((l) => overlaps(option.spot, l))) continue;
+      if (!inside(option.spot) || (point.nudged && option.ring === 0)) continue;
+      // Labels keep a little air between them, so two stacked ones do not read as one block.
+      if (obstacles.some((o) => overlaps(option.spot, o)) || labels.some((l) => overlaps(option.spot, box(l.x - 2, l.y - 4, l.w + 4, l.h + 8)))) continue;
       if (leaders.some((l) => overlaps(option.spot, l))) continue;
       // A label beside its point must read as that point's: no other point may sit nearer to it.
       // A label further out has a leader line to say whose it is, and only keeps clear of others.
@@ -312,10 +322,9 @@ function render(theme) {
     const angle = Math.atan2(ly - p.y, lx - p.x);
     out.push(`<line x1="${n(p.x + Math.cos(angle) * 8)}" y1="${n(p.y + Math.sin(angle) * 8)}" x2="${n(lx)}" y2="${n(ly)}" stroke="${t.muted}" stroke-width="1"/>`);
   }
-  for (const p of points) {
-    if (p.earlier) out.push(`<circle cx="${n(p.x)}" cy="${n(p.y)}" r="4" fill="${t.surface}" stroke="${t.mark}" stroke-width="1.5"/>`);
-    else out.push(`<circle cx="${n(p.x)}" cy="${n(p.y)}" r="6" fill="${t.mark}" stroke="${t.surface}" stroke-width="2"/>`);
-  }
+  // Earlier versions are drawn first, so a latest version is never hidden under one.
+  for (const p of points.filter((point) => point.earlier)) out.push(`<circle cx="${n(p.x)}" cy="${n(p.y)}" r="4" fill="${t.surface}" stroke="${t.mark}" stroke-width="1.5"/>`);
+  for (const p of points.filter((point) => !point.earlier)) out.push(`<circle cx="${n(p.x)}" cy="${n(p.y)}" r="6" fill="${t.mark}" stroke="${t.surface}" stroke-width="2"/>`);
   for (const p of points) {
     const { x, y } = p.label;
     if (p.earlier) {

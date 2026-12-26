@@ -216,6 +216,24 @@ export const modelAliases: readonly ModelAlias[] = [
   // glm-5.3-highspeed (no Turbo or Highspeed tier is left there).
   { type: "vercel-ai-gateway", from: "minimax/minimax-m2.7", name: "MiniMax M2.7", pricing: { input: 0.3, output: 1.2 }, to: "minimax/minimax-m3" },
   { type: "zai", from: "glm-5.2", name: "GLM-5.2", pricing: { input: 1.4, output: 4.4 }, to: "glm-5.3" },
+  // pi-ai 1.11.0 → 1.12.0. amazon-bedrock dropped twelve ids without a region prefix; each is the same
+  // model at the same price under its US inference profile, so it moves there. Retired without a
+  // successor: huggingface nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16 (no Nano is left there) and
+  // thinkingmachines/Inkling-Small (Inkling 2 is a new generation); opencode and opencode-go
+  // subq-savant-1.4-free (the paid SubQ Savant 1.4 is a different tier); and vercel-ai-gateway
+  // moonshotai/kimi-k2.7-code and kimi-k2.7-code-highspeed (K3 is a new generation).
+  { type: "amazon-bedrock", from: "amazon.nova-2-lite-v1:0", name: "Nova 2 Lite", pricing: { input: 0.33, output: 2.75 }, to: "us.amazon.nova-2-lite-v1:0" },
+  { type: "amazon-bedrock", from: "anthropic.claude-fable-5-1", name: "Claude Fable 5.1", pricing: { input: 11, output: 55 }, to: "us.anthropic.claude-fable-5-1" },
+  { type: "amazon-bedrock", from: "anthropic.claude-fable-5-2", name: "Claude Fable 5.2", pricing: { input: 8.8, output: 44 }, to: "us.anthropic.claude-fable-5-2" },
+  { type: "amazon-bedrock", from: "anthropic.claude-haiku-4-5-20251001-v1:0", name: "Claude Haiku 4.5", pricing: { input: 1.1, output: 5.5 }, to: "us.anthropic.claude-haiku-4-5-20251001-v1:0" },
+  { type: "amazon-bedrock", from: "anthropic.claude-opus-4-1-20250805-v1:0", name: "Claude Opus 4.1", pricing: { input: 15, output: 75 }, to: "us.anthropic.claude-opus-4-1-20250805-v1:0" },
+  { type: "amazon-bedrock", from: "anthropic.claude-opus-4-5-20251101-v1:0", name: "Claude Opus 4.5", pricing: { input: 5.5, output: 27.5 }, to: "us.anthropic.claude-opus-4-5-20251101-v1:0" },
+  { type: "amazon-bedrock", from: "anthropic.claude-sonnet-4-5-20250929-v1:0", name: "Claude Sonnet 4.5", pricing: { input: 3.3, output: 16.5 }, to: "us.anthropic.claude-sonnet-4-5-20250929-v1:0" },
+  { type: "amazon-bedrock", from: "meta.llama4-maverick-17b-instruct-v1:0", name: "Llama 4 Maverick 17B Instruct", pricing: { input: 0.24, output: 0.97 }, to: "us.meta.llama4-maverick-17b-instruct-v1:0" },
+  { type: "amazon-bedrock", from: "meta.llama4-scout-17b-instruct-v1:0", name: "Llama 4 Scout 17B Instruct", pricing: { input: 0.17, output: 0.66 }, to: "us.meta.llama4-scout-17b-instruct-v1:0" },
+  { type: "amazon-bedrock", from: "mistral.pixtral-large-2502-v1:0", name: "Pixtral Large (25.02)", pricing: { input: 2, output: 6 }, to: "us.mistral.pixtral-large-2502-v1:0" },
+  { type: "amazon-bedrock", from: "writer.palmyra-x4-v1:0", name: "Palmyra X4", pricing: { input: 2.5, output: 10 }, to: "us.writer.palmyra-x4-v1:0" },
+  { type: "amazon-bedrock", from: "writer.palmyra-x5-v1:0", name: "Palmyra X5", pricing: { input: 0.6, output: 6 }, to: "us.writer.palmyra-x5-v1:0" },
 ];
 
 export function modelAlias(type: LlmProviderType, id: string): ModelAlias | undefined {
