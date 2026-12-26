@@ -312,10 +312,14 @@ function render(theme) {
     const angle = Math.atan2(ly - p.y, lx - p.x);
     out.push(`<line x1="${n(p.x + Math.cos(angle) * 8)}" y1="${n(p.y + Math.sin(angle) * 8)}" x2="${n(lx)}" y2="${n(ly)}" stroke="${t.muted}" stroke-width="1"/>`);
   }
-  for (const p of points) {
-    if (p.earlier) out.push(`<circle cx="${n(p.x)}" cy="${n(p.y)}" r="4" fill="${t.surface}" stroke="${t.mark}" stroke-width="1.5"/>`);
-    else out.push(`<circle cx="${n(p.x)}" cy="${n(p.y)}" r="6" fill="${t.mark}" stroke="${t.surface}" stroke-width="2"/>`);
+  // Earlier versions are drawn first, so a latest version is never hidden under one. An earlier
+  // version that a latest one would cover is drawn as a wider ring around that point instead.
+  const latest = points.filter((point) => !point.earlier);
+  for (const p of points.filter((point) => point.earlier)) {
+    const covered = latest.some((other) => Math.hypot(other.x - p.x, other.y - p.y) < 8);
+    out.push(`<circle cx="${n(p.x)}" cy="${n(p.y)}" r="${covered ? 10 : 4}" fill="${covered ? "none" : t.surface}" stroke="${t.mark}" stroke-width="1.5"/>`);
   }
+  for (const p of latest) out.push(`<circle cx="${n(p.x)}" cy="${n(p.y)}" r="6" fill="${t.mark}" stroke="${t.surface}" stroke-width="2"/>`);
   for (const p of points) {
     const { x, y } = p.label;
     if (p.earlier) {

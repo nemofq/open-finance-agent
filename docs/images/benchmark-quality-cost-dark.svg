@@ -50,6 +50,11 @@
 <line x1="254.25" y1="422.45" x2="245.21" y2="413.41" stroke="#9a988f" stroke-width="1"/>
 <line x1="111.55" y1="455.98" x2="111.55" y2="466.98" stroke="#9a988f" stroke-width="1"/>
 <line x1="762" y1="283.57" x2="737" y2="283.57" stroke="#9a988f" stroke-width="1"/>
+<circle cx="514.29" cy="234.79" r="10" fill="none" stroke="#3987e5" stroke-width="1.5"/>
+<circle cx="770" cy="283.57" r="4" fill="#0d1117" stroke="#3987e5" stroke-width="1.5"/>
+<circle cx="307.46" cy="298.03" r="4" fill="#0d1117" stroke="#3987e5" stroke-width="1.5"/>
+<circle cx="759.49" cy="368.49" r="4" fill="#0d1117" stroke="#3987e5" stroke-width="1.5"/>
+<circle cx="610.48" cy="435.33" r="4" fill="#0d1117" stroke="#3987e5" stroke-width="1.5"/>
 <circle cx="830.89" cy="162.53" r="6" fill="#3987e5" stroke="#0d1117" stroke-width="2"/>
 <circle cx="703.93" cy="216.73" r="6" fill="#3987e5" stroke="#0d1117" stroke-width="2"/>
 <circle cx="926.53" cy="229.37" r="6" fill="#3987e5" stroke="#0d1117" stroke-width="2"/>
@@ -67,11 +72,6 @@
 <circle cx="111.55" cy="447.98" r="6" fill="#3987e5" stroke="#0d1117" stroke-width="2"/>
 <circle cx="252.66" cy="473.27" r="6" fill="#3987e5" stroke="#0d1117" stroke-width="2"/>
 <circle cx="228.37" cy="554.57" r="6" fill="#3987e5" stroke="#0d1117" stroke-width="2"/>
-<circle cx="514.29" cy="234.79" r="4" fill="#0d1117" stroke="#3987e5" stroke-width="1.5"/>
-<circle cx="770" cy="283.57" r="4" fill="#0d1117" stroke="#3987e5" stroke-width="1.5"/>
-<circle cx="307.46" cy="298.03" r="4" fill="#0d1117" stroke="#3987e5" stroke-width="1.5"/>
-<circle cx="759.49" cy="368.49" r="4" fill="#0d1117" stroke="#3987e5" stroke-width="1.5"/>
-<circle cx="610.48" cy="435.33" r="4" fill="#0d1117" stroke="#3987e5" stroke-width="1.5"/>
 <text x="841.89" y="158.53" font-size="13" font-weight="600" fill="#ffffff" stroke="#0d1117" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Gemini 4 Neon</text>
 <text x="841.89" y="174.53" font-size="12" fill="#c3c2b7" stroke="#0d1117" stroke-width="4" stroke-linejoin="round" paint-order="stroke" style="font-variant-numeric: tabular-nums">75.1 · $11.37</text>
 <text x="627.32" y="177.73" font-size="13" font-weight="600" fill="#ffffff" stroke="#0d1117" stroke-width="4" stroke-linejoin="round" paint-order="stroke">Gemini Helium</text>
