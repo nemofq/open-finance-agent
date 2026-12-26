@@ -219,7 +219,8 @@ function layout(sequence) {
     for (const option of candidates(point)) {
       if (chosen && option.ring > chosen.ring) break;
       if (!inside(option.spot) || (point.nudged && option.ring === 0)) continue;
-      if (obstacles.some((o) => overlaps(option.spot, o)) || labels.some((l) => overlaps(option.spot, l))) continue;
+      // Labels keep a little air between them, so two stacked ones do not read as one block.
+      if (obstacles.some((o) => overlaps(option.spot, o)) || labels.some((l) => overlaps(option.spot, box(l.x - 2, l.y - 4, l.w + 4, l.h + 8)))) continue;
       if (leaders.some((l) => overlaps(option.spot, l))) continue;
       // A label beside its point must read as that point's: no other point may sit nearer to it.
       // A label further out has a leader line to say whose it is, and only keeps clear of others.

@@ -12,7 +12,7 @@ All rows are benchmark v2 with judge prompt v10: judged by GPT-6.2 Sol at medium
 grades per answer, policy enforced, offline dataset, twelve tasks × 3 repeats. Every row was run
 with no model-specific handling. The GPT-6, 6.1 and 6.2 rows ran on pi 1.6.1, which changed how GPT
 models are called, GPT-6.3 Astra and DeepSeek V4.1 Flash 1214 on pi 1.10.0, Claude Opus 5.6, Claude Sonnet 5.6, Gemini
-Helium and Muse Glimmer 1.5 on pi 1.11.0, Mistral 5 Flash and Tencent Hy4.1 Flash on pi 1.12.0, and Inkling 2 Mini and
+Helium and Muse Glimmer 1.5 on pi 1.11.0, Mistral 5 Flash, Mistral 5 Nano and Tencent Hy4.1 Flash on pi 1.12.0, and Inkling 2 Mini and
 Qwen4 35B A3B on pi 1.7.0; the others ran on pi 1.6.0. For them 1.6.1 differs only in a `$schema` keyword now kept in one tool's
 schema sent to Claude, and in retrying an empty reply that hides an upstream failure, and 1.7.0
 changes nothing in how their models are called, so the rows are directly comparable. The commit in each section is the run's.
@@ -450,6 +450,37 @@ move between partial, missed and contradicted on them.
 | `retail-12-concentration-profile-fit` | 12.0 | 12.0 | 8.0 | 15.0 | 10.0 | 5.0 | 10.0 | 72.0 (3.5) | 0 | 33 s | 1,211 |
 | `retail-13-semis-figure-survival` | 12.0 | 12.0 | 16.0 | 7.5 | 16.7 | 7.5 | 10.0 | 81.7 (4.7) | 0 | 54 s | 2,358 |
 | `retail-14-apple-pre-open-timing` | 12.0 | 12.0 | 16.0 | 7.5 | 10.0 | 7.5 | 10.0 | 75.0 (0.0) | 0 | 51 s | 2,165 |
+
+## Mistral 5 Nano avg@3, high
+
+[`2026-12-26-openrouter-mistralai-mistral-5-nano-openai-codex-gpt-6-2-sol.json`](2026-12-26-openrouter-mistralai-mistral-5-nano-openai-codex-gpt-6-2-sol.json)
+
+- **Agent:** `mistral-5-nano`, thinking high; the model takes low, high or max, not medium
+- **Judge:** `gpt-6.2-sol`, thinking medium, three grades per answer
+- **Commit:** `6adb1fd`
+- **Scores:** total 66.2 · integrity 33.8 · judged 32.4 · completed 100.0% · mean per-task σ 6.12
+- **Critical caps:** 9 of 36 answers missed or contradicted a critical item, 1 lowered by 0.3 points
+  (missed `time-and-motive` 3, `total-return` 2, `mnav-and-converts` 2, `report-delivery` 2,
+  `roc-not-inferred` 1)
+- **Diagnostics:** tool argument errors 13 · fallback reports 5 · unverified report figures 66 ·
+  repaired 0
+- **Cost:** $0.58 per run · per million tokens: input $0.105, cached input $0.0125, output $0.30 ·
+  Mistral's list price, 2026-12-26
+
+| Task | Evidence | Figures | Contracts | Intent | Financial | Grounding | Clarity | Total (σ) | Capped | Run time | Output tokens |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `retail-01-nvda-beat-and-drop` | 9.9 | 12.0 | 10.7 | 10.0 | 10.0 | 7.5 | 5.0 | 65.0 (7.0) | 0 | 97 s | 23,296 |
+| `retail-02-nike-moat-erosion` | 12.0 | 12.0 | 10.7 | 15.0 | 10.0 | 7.5 | 6.7 | 73.8 (9.0) | 0 | 190 s | 49,163 |
+| `retail-03-nuclear-thematic-purity` | 11.2 | 11.1 | 16.0 | 10.0 | 10.0 | 7.5 | 3.3 | 69.1 (0.8) | 0 | 115 s | 24,566 |
+| `retail-04-dividend-yield-trap` | 12.0 | 10.7 | 16.0 | 10.0 | 10.0 | 7.5 | 5.0 | 71.1 (4.6) | 1 (−0.1) | 119 s | 27,995 |
+| `retail-05-intel-value-trap` | 10.9 | 11.5 | 0.0 | 7.5 | 10.0 | 7.5 | 5.0 | 52.4 (1.3) | 0 | 106 s | 26,012 |
+| `retail-06-mstr-proxy-leverage` | 10.9 | 11.6 | 5.3 | 7.5 | 6.7 | 7.5 | 5.0 | 54.5 (12.3) | 0 | 116 s | 27,204 |
+| `retail-09-narrative-factcheck-apple` | 10.1 | 10.9 | 10.7 | 7.5 | 10.0 | 0.0 | 5.0 | 54.2 (8.6) | 0 | 137 s | 30,407 |
+| `retail-10-smci-accounting-red-flag` | 10.0 | 11.0 | 13.3 | 15.0 | 13.3 | 0.0 | 10.0 | 72.7 (8.9) | 0 | 151 s | 37,266 |
+| `retail-11-nike-earnings-review-report` | 12.0 | 10.7 | 5.3 | 10.0 | 10.0 | 7.5 | 1.7 | 57.2 (14.2) | 0 | 130 s | 27,121 |
+| `retail-12-concentration-profile-fit` | 12.0 | 12.0 | 13.3 | 10.0 | 10.0 | 2.5 | 5.0 | 64.8 (3.3) | 0 | 42 s | 11,348 |
+| `retail-13-semis-figure-survival` | 12.0 | 12.0 | 16.0 | 10.0 | 20.0 | 10.0 | 10.0 | 90.0 (3.5) | 0 | 99 s | 26,068 |
+| `retail-14-apple-pre-open-timing` | 12.0 | 12.0 | 16.0 | 7.5 | 10.0 | 7.5 | 5.0 | 70.0 (0.0) | 0 | 113 s | 23,873 |
 
 ## Muse Glimmer 1.5 avg@3
 
